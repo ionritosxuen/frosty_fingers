@@ -130,6 +130,9 @@ let switchDelay = 50;
 let numberOfSwitches = 0;
 let maxSwitches = 25;
 
+//variable for the background image
+let mainScreenBackground;
+
 // ============================================================
 // SETUP
 // ============================================================
@@ -143,6 +146,11 @@ function setup() {
 
   // Prevent browser from blurring the canvas
   canvas.elt.style.imageRendering = "pixelated";
+
+  //intiialize the background picture for the front page
+    loadImage("assets/yeti/mainpage.png", img => {
+    mainScreenBackground = img;
+  });
 }
 
 // ============================================================
@@ -197,7 +205,12 @@ function draw() {
 
 function titleScreen() {
 
-  background("#BCE9FF");
+  if (mainScreenBackground) {
+    imageMode(CORNER);
+    image(mainScreenBackground, 0, 0, width, height);
+  } else {
+    background("#BCE9FF");
+  }
 
   fill("white");
   stroke("#4A90C2");
@@ -210,13 +223,9 @@ function titleScreen() {
 
   noStroke();
 
-
   drawButton("GAMES", 350, 230, 300, 70);
-
   drawButton("SHOP/LOCKER", 350, 320, 300, 70);
-
   drawButton("SETTINGS", 350, 410, 300, 70);
-
   drawButton("QUIT", 350, 500, 300, 70);
 }
 
