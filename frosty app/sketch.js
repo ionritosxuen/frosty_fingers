@@ -17,6 +17,8 @@ let screen = "title";
 
 let yetiSpriteSheet;
 let currentYetiFrame = 0;
+let pixelFont;
+let vcrFont;
 
 // Popup message variables
 let popupMessage = "";
@@ -134,6 +136,21 @@ let maxSwitches = 25;
 let mainScreenBackground;
 
 // ============================================================
+// PRELOAD
+// ============================================================
+
+function preload() {
+
+  pixelFont = loadFont(
+    "assets/font/Daydream DEMO.otf"
+  );
+
+  vcrFont = loadFont(
+    "assets/font/VCR_OSD_MONO_1.001.ttf"
+  );
+}
+
+// ============================================================
 // SETUP
 // ============================================================
 
@@ -146,6 +163,8 @@ function setup() {
 
   // Prevent browser from blurring the canvas
   canvas.elt.style.imageRendering = "pixelated";
+
+  textFont(vcrFont);
 
   //intiialize the background picture for the front page
     loadImage("assets/yeti/mainpage.png", img => {
