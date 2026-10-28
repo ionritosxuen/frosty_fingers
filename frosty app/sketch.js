@@ -131,6 +131,19 @@ let numberOfSwitches = 0;
 let maxSwitches = 25;
 
 // ============================================================
+// PRELOAD
+// ============================================================
+
+function preload() {
+
+  // Load the Yeti spritesheet
+  yetiSpriteSheet = loadImage(
+    "assets/yeti/yeti_sheet.png"
+  );
+}
+
+
+// ============================================================
 // SETUP
 // ============================================================
 
@@ -695,7 +708,7 @@ function drawYeti(x, y) {
   // ========================================
 
   // Switch frames every 15 game frames
-  if (frameCount % 15 === 0) {
+  if (frameCount % 45 === 0) {
 
     currentYetiFrame++;
 
@@ -727,33 +740,25 @@ function drawYeti(x, y) {
 
   imageMode(CENTER);
 
-  if (yetiSpriteSheet) {
-    image(
-      yetiSpriteSheet,
-      x,
-      y,
-      renderWidth,
-      renderHeight,
-      sx,
-      sy,
-      spriteWidth,
-      spriteHeight
-    );
-    return;
-  }
+  image(
+    yetiSpriteSheet,
 
-  // Keep the customization screen usable when the optional sprite is absent.
-  noStroke();
-  fill("#DDF7FF");
-  ellipse(x, y, 170, 170);
-  fill("#FFFFFF");
-  ellipse(x, y + 35, 115, 90);
-  fill("#17324D");
-  ellipse(x - 25, y - 10, 12, 16);
-  ellipse(x + 25, y - 10, 12, 16);
-  stroke("#17324D");
-  strokeWeight(5);
-  line(x - 22, y + 25, x + 22, y + 25);
+    // Where to draw it
+    x,
+    y,
+
+    // Size on screen
+    renderWidth,
+    renderHeight,
+
+    // Where to grab from spritesheet
+    sx,
+    sy,
+
+    // Size of one frame
+    spriteWidth,
+    spriteHeight
+  );
 }
 
 // ============================================================
