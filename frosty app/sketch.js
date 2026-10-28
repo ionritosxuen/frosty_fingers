@@ -11,6 +11,13 @@
 // Current screen
 let screen = "title";
 
+// -------------------------
+// PIXEL ART / SPRITES
+// -------------------------
+
+let yetiSpriteSheet;
+let currentYetiFrame = 0;
+
 // Popup message variables
 let popupMessage = "";
 let popupStartTime = 0;
@@ -123,15 +130,33 @@ let switchDelay = 50;
 let numberOfSwitches = 0;
 let maxSwitches = 25;
 
+// ============================================================
+// PRELOAD
+// ============================================================
+
+function preload() {
+
+  // Load the Yeti spritesheet
+  yetiSpriteSheet = loadImage(
+    "assets/yeti/yeti_sheet.png"
+  );
+}
+
 
 // ============================================================
 // SETUP
 // ============================================================
 
 function setup() {
-  createCanvas(1000, 700);
-}
 
+  let canvas = createCanvas(1000, 700);
+
+  // Keep pixel art sharp when enlarged
+  noSmooth();
+
+  // Prevent browser from blurring the canvas
+  canvas.elt.style.imageRendering = "pixelated";
+}
 
 // ============================================================
 // DRAW
@@ -667,111 +692,73 @@ function getOwnedCosmeticsByType(type) {
 
 function drawYeti(x, y) {
 
+  // Size of ONE animation frame
+  let spriteWidth = 32;
+  let spriteHeight = 32;
+
+  // 32 pixels × 8 = 256 pixels on screen
+  let spriteScale = 8;
+
+  let renderWidth = spriteWidth * spriteScale;
+  let renderHeight = spriteHeight * spriteScale;
+
+
   // ========================================
-  // BODY
+  // ANIMATION
   // ========================================
 
-  fill("white");
-  stroke("#4A90C2");
-  strokeWeight(4);
+  // Switch frames every 15 game frames
+  if (frameCount % 15 === 0) {
 
-  ellipse(
+    currentYetiFrame++;
+
+    // Your spritesheet has 2 frames
+    if (currentYetiFrame >= 2) {
+      currentYetiFrame = 0;
+    }
+  }
+
+
+  // ========================================
+  // FIND FRAME ON SPRITESHEET
+  // ========================================
+
+  // Your spritesheet is vertical:
+  //
+  // FRAME 1
+  // FRAME 2
+
+  let sx = 0;
+
+  let sy =
+    currentYetiFrame * spriteHeight;
+
+
+  // ========================================
+  // DRAW YETI
+  // ========================================
+
+  imageMode(CENTER);
+
+  image(
+    yetiSpriteSheet,
+
+    // Where to draw it
     x,
     y,
-    180,
-    220
+
+    // Size on screen
+    renderWidth,
+    renderHeight,
+
+    // Where to grab from spritesheet
+    sx,
+    sy,
+
+    // Size of one frame
+    spriteWidth,
+    spriteHeight
   );
-
-
-  // ========================================
-  // FACE
-  // ========================================
-
-  fill("#BCE9FF");
-
-  ellipse(
-    x,
-    y - 40,
-    120,
-    90
-  );
-
-
-  // Eyes
-  fill("black");
-  noStroke();
-
-  circle(
-    x - 25,
-    y - 50,
-    12
-  );
-
-  circle(
-    x + 25,
-    y - 50,
-    12
-  );
-
-
-  // ========================================
-  // EQUIPPED HAT
-  // ========================================
-
-  fill("black");
-  textAlign(CENTER, CENTER);
-  textSize(15);
-
-  if (equippedCosmetics.hat !== "none") {
-
-    text(
-      equippedCosmetics.hat,
-      x,
-      y - 145
-    );
-  }
-
-
-  // ========================================
-  // EQUIPPED FACE ITEM
-  // ========================================
-
-  if (equippedCosmetics.face !== "none") {
-
-    text(
-      equippedCosmetics.face,
-      x,
-      y - 40
-    );
-  }
-
-
-  // ========================================
-  // EQUIPPED NECK ITEM
-  // ========================================
-
-  if (equippedCosmetics.neck !== "none") {
-
-    text(
-      equippedCosmetics.neck,
-      x,
-      y + 45
-    );
-  }
-
-
-  // ========================================
-  // EQUIPPED BODY ITEM
-  // ========================================
-
-  if (equippedCosmetics.body !== "none") {
-
-    text(
-      equippedCosmetics.body,
-      x,
-      y + 100
-    );
-  }
 }
 
 // ============================================================
