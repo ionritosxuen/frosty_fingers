@@ -159,14 +159,16 @@ let cosmetics = [
   },
 
   {
-    name: "Dragon Wings",
-    rarity: "legendary",
-    type: "body",
-    sprite: null,
-    frameWidth: 64,
-    frameHeight: 32,
-    offsetX: -128,
-    offsetY: 0
+  name: "Dragon Wings",
+  rarity: "legendary",
+  type: "body",
+  sprite: null,
+
+  frameWidth: 96,
+  frameHeight: 32,
+
+  offsetX: 0,
+  offsetY: 0
   }
 ];
 
