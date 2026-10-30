@@ -354,16 +354,18 @@ function preload() {
   iceCrownImage = loadImage(
     "assets/cosmetics/ice_crown.png"
   );
+*/
 
 // connect images to cosmetics
+// connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
-cosmetics[1].sprite = blueScarfImage;
-cosmetics[2].sprite = sunglassesImage;
-cosmetics[3].sprite = vikingHelmetImage;
-cosmetics[4].sprite = wizardHatImage;
+//cosmetics[1].sprite = blueScarfImage;
+//cosmetics[2].sprite = sunglassesImage;
+//cosmetics[3].sprite = vikingHelmetImage;
+//cosmetics[4].sprite = wizardHatImage;
 cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
-cosmetics[7].sprite = iceCrownImage;
+//cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
 
 
@@ -459,6 +461,12 @@ function draw() {
 
 function titleScreen() {
 
+  if (mainScreenBackground) {
+    imageMode(CORNER);
+    image(mainScreenBackground, 0, 0, width, height);
+  } else {
+    background("#BCE9FF");
+  }
   if (mainScreenBackground) {
     imageMode(CORNER);
     image(mainScreenBackground, 0, 0, width, height);
@@ -966,8 +974,8 @@ function drawEquippedCosmetic(name, x, y) {
   let cosmetic = getCosmeticByName(name);
 
   if (
-    cosmetic === null ||
-    cosmetic.sprite === null
+    cosmetic !== null &&
+    cosmetic.sprite !== null
   ) {
     return;
   }
@@ -982,18 +990,27 @@ function drawEquippedCosmetic(name, x, y) {
   let drawX = x + cosmetic.offsetX;
   let drawY = y + cosmetic.offsetY;
 
-  imageMode(CENTER);
-  image(
-    cosmetic.sprite,
-    drawX,
-    drawY,
-    renderWidth,
-    renderHeight,
-    sx,
-    sy,
-    frameWidth,
-    frameHeight
-  );
+    imageMode(CENTER);
+
+    image(
+      cosmetic.sprite,
+
+      // Same location as Yeti
+      x,
+      y,
+
+      // Same size as Yeti
+      renderWidth,
+      renderHeight,
+
+      // Slice correct cosmetic frame
+      sx,
+      sy,
+
+      spriteWidth,
+      spriteHeight
+    );
+  }
 }
 
 // ============================================================
