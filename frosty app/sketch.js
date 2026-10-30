@@ -19,6 +19,8 @@ let yetiSpriteSheet;
 let currentYetiFrame = 0;
 let vcrFont;
 
+//let dragonWingsImage;
+
 // Popup message variables
 let popupMessage = "";
 let popupStartTime = 0;
@@ -33,7 +35,7 @@ let showPopup = false;
 let gems = 500;
 
 // Cosmetics the player owns
-let ownedCosmetics = [];
+let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape" ];
 
 
 // Cosmetics currently equipped
@@ -58,19 +60,23 @@ let cosmetics = [
   {
     name: "Red Beanie",
     rarity: "common",
-    type: "hat"
+    type: "hat",
+    sprite: null
   },
 
   {
     name: "Blue Scarf",
     rarity: "common",
-    type: "neck"
+    type: "neck",
+    sprite: null
   },
 
   {
     name: "Sunglasses",
     rarity: "common",
-    type: "face"
+    type: "face",
+    sprite: null
+    
   },
 
 
@@ -78,19 +84,22 @@ let cosmetics = [
   {
     name: "Viking Helmet",
     rarity: "epic",
-    type: "hat"
+    type: "hat",
+    sprite: null
   },
 
   {
     name: "Wizard Hat",
     rarity: "epic",
-    type: "hat"
+    type: "hat",
+    sprite: null
   },
 
   {
     name: "Superhero Cape",
     rarity: "epic",
-    type: "body"
+    type: "body",
+    sprite: null
   },
 
 
@@ -98,19 +107,22 @@ let cosmetics = [
   {
     name: "Golden Crown",
     rarity: "legendary",
-    type: "hat"
+    type: "hat",
+    sprite: null
   },
 
   {
     name: "Ice Crown",
     rarity: "legendary",
-    type: "hat"
+    type: "hat",
+    sprite: null
   },
 
   {
     name: "Dragon Wings",
     rarity: "legendary",
-    type: "body"
+    type: "body",
+    sprite: null
   }
 ];
 
@@ -241,6 +253,67 @@ function preload() {
   yetiSpriteSheet = loadImage(
     "assets/yeti/yeti_sheet.png"
   );
+
+  // cosmetics
+  // Load the Dragon Wings image
+  dragonWingsImage = loadImage(
+    "assets/cosmetics/dragon_wings.png"
+  );
+
+  // Load the Red Beanie image
+  redBeanieImage = loadImage(
+    "assets/cosmetics/red_beanie.png"
+  );
+
+  // Load the Blue Scarf image
+ /* blueScarfImage = loadImage(
+    "assets/cosmetics/blue_scarf.png"
+  );
+
+  // Load the Sunglasses image
+  sunglassesImage = loadImage(
+    "assets/cosmetics/sunglasses.png"
+  );
+
+  // Load the Viking Helmet image
+  vikingHelmetImage = loadImage(
+    "assets/cosmetics/viking_helmet.png"
+  );
+
+  // Load the Wizard Hat image
+  wizardHatImage = loadImage(
+    "assets/cosmetics/wizard_hat.png"
+  );
+*/
+  // Load the Superhero Cape image
+  superheroCapeImage = loadImage(
+    "assets/cosmetics/superhero_cape.png"
+  );
+
+  // Load the Golden Crown image
+  goldenCrownImage = loadImage(
+    "assets/cosmetics/golden_crown.png"
+  );
+/*
+  // Load the Ice Crown image
+  iceCrownImage = loadImage(
+    "assets/cosmetics/ice_crown.png"
+  );
+*/
+
+// connect images to cosmetics
+cosmetics[0].sprite = redBeanieImage;
+//cosmetics[1].sprite = blueScarfImage;
+//cosmetics[2].sprite = sunglassesImage;
+//cosmetics[3].sprite = vikingHelmetImage;
+//cosmetics[4].sprite = wizardHatImage;
+cosmetics[5].sprite = superheroCapeImage;
+cosmetics[6].sprite = goldenCrownImage;
+//cosmetics[7].sprite = iceCrownImage;
+cosmetics[8].sprite = dragonWingsImage;
+
+
+
 }
 
 
@@ -799,6 +872,79 @@ function getOwnedCosmeticsByType(type) {
   return categoryCosmetics;
 }
 
+// ============================================================
+// COSMETIC HELPERS
+// ============================================================
+
+function getCosmeticByName(name) {
+
+  for (let cosmetic of cosmetics) {
+
+    if (cosmetic.name === name) {
+      return cosmetic;
+    }
+  }
+
+  return null;
+}
+
+
+function drawEquippedCosmetic(name, x, y) {
+
+  if (name === "none") {
+    return;
+  }
+
+  let cosmetic = getCosmeticByName(name);
+
+  if (
+    cosmetic !== null &&
+    cosmetic.sprite !== null
+  ) {
+
+    let spriteWidth = 32;
+    let spriteHeight = 32;
+
+    let spriteScale = 8;
+
+    let renderWidth = spriteWidth * spriteScale;
+    let renderHeight = spriteHeight * spriteScale;
+
+
+    // Use SAME animation frame as Yeti
+    let sx = 0;
+
+    let sy =
+      currentYetiFrame * spriteHeight;
+
+
+    imageMode(CENTER);
+
+    image(
+      cosmetic.sprite,
+
+      // Same location as Yeti
+      x,
+      y,
+
+      // Same size as Yeti
+      renderWidth,
+      renderHeight,
+
+      // Slice correct cosmetic frame
+      sx,
+      sy,
+
+      spriteWidth,
+      spriteHeight
+    );
+  }
+}
+
+// ============================================================
+// DRAW YETI
+// ============================================================
+
 function drawYeti(x, y) {
 
   // Size of ONE animation frame
@@ -868,6 +1014,35 @@ function drawYeti(x, y) {
     spriteWidth,
     spriteHeight
   );
+
+  // ========================================
+// DRAW EQUIPPED COSMETICS
+// ========================================
+
+drawEquippedCosmetic(
+  equippedCosmetics.body,
+  x,
+  y
+);
+
+drawEquippedCosmetic(
+  equippedCosmetics.neck,
+  x,
+  y
+);
+
+drawEquippedCosmetic(
+  equippedCosmetics.face,
+  x,
+  y
+);
+
+drawEquippedCosmetic(
+  equippedCosmetics.hat,
+  x,
+  y
+);
+
 }
 
 // ============================================================
