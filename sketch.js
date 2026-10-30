@@ -34,7 +34,7 @@ let showPopup = false;
 let gems = 500;
 
 // Cosmetics the player owns
-let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "sunglasses", "Ice Crown" ];
+let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "Sunglasses", "Ice Crown" ];
 
 
 // Cosmetics currently equipped
@@ -169,10 +169,10 @@ let cosmetics = [
     type: "body",
     sprite: null,
 
-    frameWidth: 64,
+    frameWidth: 96,
     frameHeight: 32,
 
-    offsetX: -128,
+    offsetX: 0,
     offsetY: 0,
   }
 ];
