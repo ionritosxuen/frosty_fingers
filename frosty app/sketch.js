@@ -19,7 +19,15 @@ let yetiSpriteSheet;
 let currentYetiFrame = 0;
 let vcrFont;
 
-//let dragonWingsImage;
+let dragonWingsImage;
+let redBeanieImage;
+let blueScarfImage;
+let sunglassesImage;
+let vikingHelmetImage;
+let wizardHatImage;
+let superheroCapeImage;
+let goldenCrownImage;
+let iceCrownImage;
 
 // Popup message variables
 let popupMessage = "";
@@ -35,7 +43,7 @@ let showPopup = false;
 let gems = 500;
 
 // Cosmetics the player owns
-let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape" ];
+let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "Sunglasses", "Ice Crown" ];
 
 
 // Cosmetics currently equipped
@@ -61,21 +69,33 @@ let cosmetics = [
     name: "Red Beanie",
     rarity: "common",
     type: "hat",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 64,
+    offsetX: 0,
+    offsetY: 40
   },
 
   {
     name: "Blue Scarf",
     rarity: "common",
     type: "neck",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 32,
+    offsetX: 0,
+    offsetY: 0
   },
 
   {
     name: "Sunglasses",
     rarity: "common",
     type: "face",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 32,
+    offsetX: 0,
+    offsetY: 0
     
   },
 
@@ -85,21 +105,33 @@ let cosmetics = [
     name: "Viking Helmet",
     rarity: "epic",
     type: "hat",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 64,
+    offsetX: 0,
+    offsetY: 40
   },
 
   {
     name: "Wizard Hat",
     rarity: "epic",
     type: "hat",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 64,
+    offsetX: 0,
+    offsetY: -128
   },
 
   {
     name: "Superhero Cape",
     rarity: "epic",
     type: "body",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 32,
+    offsetX: 0,
+    offsetY: 0
   },
 
 
@@ -108,21 +140,33 @@ let cosmetics = [
     name: "Golden Crown",
     rarity: "legendary",
     type: "hat",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 64,
+    offsetX: 0,
+    offsetY: -128
   },
 
   {
     name: "Ice Crown",
     rarity: "legendary",
     type: "hat",
-    sprite: null
+    sprite: null,
+    frameWidth: 32,
+    frameHeight: 64,
+    offsetX: 0,
+    offsetY: 0
   },
 
   {
     name: "Dragon Wings",
     rarity: "legendary",
     type: "body",
-    sprite: null
+    sprite: null,
+    frameWidth: 64,
+    frameHeight: 32,
+    offsetX: -128,
+    offsetY: 0
   }
 ];
 
@@ -256,6 +300,10 @@ function mouseReleased() {
 
 function preload() {
 
+  musicTrack = loadSound(
+   "assets/audio/background_music.mp3"
+  );
+
   vcrFont = loadFont(
     "assets/font/VCR_OSD_MONO_1.001.ttf"
   );
@@ -276,26 +324,21 @@ function preload() {
     "assets/cosmetics/red_beanie.png"
   );
 
-  // Load the Blue Scarf image
- /* blueScarfImage = loadImage(
+  blueScarfImage = loadImage(
     "assets/cosmetics/blue_scarf.png"
   );
 
-  // Load the Sunglasses image
   sunglassesImage = loadImage(
     "assets/cosmetics/sunglasses.png"
   );
 
-  // Load the Viking Helmet image
   vikingHelmetImage = loadImage(
     "assets/cosmetics/viking_helmet.png"
   );
 
-  // Load the Wizard Hat image
   wizardHatImage = loadImage(
     "assets/cosmetics/wizard_hat.png"
   );
-*/
   // Load the Superhero Cape image
   superheroCapeImage = loadImage(
     "assets/cosmetics/superhero_cape.png"
@@ -305,22 +348,20 @@ function preload() {
   goldenCrownImage = loadImage(
     "assets/cosmetics/golden_crown.png"
   );
-/*
-  // Load the Ice Crown image
+
   iceCrownImage = loadImage(
     "assets/cosmetics/ice_crown.png"
   );
-*/
 
 // connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
-//cosmetics[1].sprite = blueScarfImage;
-//cosmetics[2].sprite = sunglassesImage;
-//cosmetics[3].sprite = vikingHelmetImage;
-//cosmetics[4].sprite = wizardHatImage;
+cosmetics[1].sprite = blueScarfImage;
+cosmetics[2].sprite = sunglassesImage;
+cosmetics[3].sprite = vikingHelmetImage;
+cosmetics[4].sprite = wizardHatImage;
 cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
-//cosmetics[7].sprite = iceCrownImage;
+cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
 
 
@@ -923,47 +964,34 @@ function drawEquippedCosmetic(name, x, y) {
   let cosmetic = getCosmeticByName(name);
 
   if (
-    cosmetic !== null &&
-    cosmetic.sprite !== null
+    cosmetic === null ||
+    cosmetic.sprite === null
   ) {
-
-    let spriteWidth = 32;
-    let spriteHeight = 32;
-
-    let spriteScale = 8;
-
-    let renderWidth = spriteWidth * spriteScale;
-    let renderHeight = spriteHeight * spriteScale;
-
-
-    // Use SAME animation frame as Yeti
-    let sx = 0;
-
-    let sy =
-      currentYetiFrame * spriteHeight;
-
-
-    imageMode(CENTER);
-
-    image(
-      cosmetic.sprite,
-
-      // Same location as Yeti
-      x,
-      y,
-
-      // Same size as Yeti
-      renderWidth,
-      renderHeight,
-
-      // Slice correct cosmetic frame
-      sx,
-      sy,
-
-      spriteWidth,
-      spriteHeight
-    );
+    return;
   }
+
+  let frameWidth = cosmetic.frameWidth;
+  let frameHeight = cosmetic.frameHeight;
+  let scale = 8;
+  let sx = 0;
+  let sy = currentYetiFrame * frameHeight;
+  let renderWidth = frameWidth * scale;
+  let renderHeight = frameHeight * scale;
+  let drawX = x + cosmetic.offsetX;
+  let drawY = y + cosmetic.offsetY;
+
+  imageMode(CENTER);
+  image(
+    cosmetic.sprite,
+    drawX,
+    drawY,
+    renderWidth,
+    renderHeight,
+    sx,
+    sy,
+    frameWidth,
+    frameHeight
+  );
 }
 
 // ============================================================
@@ -1898,12 +1926,26 @@ function insideButton(x, y, w, h) {
   );
 }
 
+function startMusic() {
+
+  if (musicTrack && !musicTrack.isPlaying()) {
+
+    userStartAudio();
+
+    musicTrack.setLoop(true);
+    musicTrack.setVolume(musicVolume);
+    musicTrack.play();
+  }
+}
+
 
 // ============================================================
 // MOUSE CLICKS / NAVIGATION
 // ============================================================
 
 function mousePressed() {
+
+    startMusic();
 
   if (screen === "shapeSort") {
     shapeSortMousePressed();
