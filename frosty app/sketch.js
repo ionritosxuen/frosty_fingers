@@ -134,6 +134,17 @@ let maxSwitches = 25;
 //variable for the background image
 let mainScreenBackground;
 
+// -------------------------
+// AUDIO SETTINGS
+// -------------------------
+
+let musicVolume = 0.5;
+let effectsVolume = 0.5;
+let musicSlider;
+let effectsSlider;
+let musicTrack;
+let gameCanvas;
+
 // ============================================================
 // SHAPE SORT
 // ============================================================
@@ -250,15 +261,27 @@ function preload() {
 
 function setup() {
 
-  let canvas = createCanvas(1000, 700);
+  gameCanvas = createCanvas(1000, 700);
 
   // Keep pixel art sharp when enlarged
   noSmooth();
 
   // Prevent browser from blurring the canvas
-  canvas.elt.style.imageRendering = "pixelated";
+  gameCanvas.elt.style.imageRendering = "pixelated";
 
   textFont(vcrFont);
+
+  musicSlider = createSlider(0, 1, musicVolume, 0.01);
+  effectsSlider = createSlider(0, 1, effectsVolume, 0.01);
+
+  [musicSlider, effectsSlider].forEach((slider) => {
+   slider.style("width", "300px");
+   slider.style("accent-color", "#4A90C2");
+   slider.input(updateAudioVolumes);
+});
+
+  updateAudioVolumes();
+  updateSettingsSlidersVisibility();
 
   //intiialize the background picture for the front page
     loadImage("assets/yeti/mainpage.png", img => {
@@ -271,6 +294,8 @@ function setup() {
 // ============================================================
 
 function draw() {
+
+  updateSettingsSlidersVisibility();
 
   if (screen === "title") {
     titleScreen();
@@ -894,6 +919,11 @@ function settingsScreen() {
     250
   );
 
+  text(
+    `${Math.round(musicVolume * 100)}%`,
+    825,
+    250
+  );
 
   text(
     "Sound + FX",
@@ -901,6 +931,11 @@ function settingsScreen() {
     320
   );
 
+  text(
+    `${Math.round(effectsVolume * 100)}%`,
+    825,
+    320
+  );
 
   text(
     "Webcam",
@@ -910,6 +945,57 @@ function settingsScreen() {
 
 
   drawBackButton();
+}
+
+function updateAudioVolumes() {
+
+  musicVolume = musicSlider.value();
+  effectsVolume = effectsSlider.value();
+
+  if (musicTrack) {
+    musicTrack.setVolume(musicVolume);
+  }
+}
+
+
+function updateSettingsSlidersVisibility() {
+
+  if (!musicSlider || !effectsSlider || !gameCanvas) {
+    return;
+  }
+
+  let visible = screen === "settings";
+
+  if (visible) {
+    musicSlider.show();
+    effectsSlider.show();
+
+    positionSliderAtCanvasCoordinate(musicSlider, 480, 250, 300);
+    positionSliderAtCanvasCoordinate(effectsSlider, 480, 320, 300);
+  } else {
+    musicSlider.hide();
+    effectsSlider.hide();
+  }
+}
+
+function positionSliderAtCanvasCoordinate(slider, canvasX, canvasY, canvasWidth) {
+
+  let canvasRect = gameCanvas.elt.getBoundingClientRect();
+  let scaleX = canvasRect.width / width;
+  let scaleY = canvasRect.height / height;
+  let sliderWidth = canvasWidth * scaleX;
+
+  slider.style("width", `${sliderWidth}px`);
+
+  let sliderRect = slider.elt.getBoundingClientRect();
+  let pageX = window.scrollX + canvasRect.left + canvasX * scaleX;
+  let pageY =
+    window.scrollY +
+    canvasRect.top +
+    canvasY * scaleY -
+    sliderRect.height / 2;
+
+  slider.position(pageX, pageY);
 }
 
 
