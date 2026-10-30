@@ -17,6 +17,7 @@ let screen = "title";
 
 let yetiSpriteSheet;
 let currentYetiFrame = 0;
+let vcrFont;
 
 //let dragonWingsImage;
 
@@ -34,7 +35,7 @@ let showPopup = false;
 let gems = 500;
 
 // Cosmetics the player owns
-let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "sunglasses", "Ice Crown" ];
+let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape" ];
 
 
 // Cosmetics currently equipped
@@ -60,39 +61,22 @@ let cosmetics = [
     name: "Red Beanie",
     rarity: "common",
     type: "hat",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 64,
-
-    offsetX: 0,
-    offsetY: 40,
+    sprite: null
   },
 
   {
     name: "Blue Scarf",
     rarity: "common",
     type: "neck",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 32,
-
-    offsetX: 0,
-    offsetY: 0,
+    sprite: null
   },
 
   {
     name: "Sunglasses",
     rarity: "common",
     type: "face",
-    sprite: null,
+    sprite: null
     
-    frameWidth: 32,
-    frameHeight: 32,
-
-    offsetX: 0,
-    offsetY: 0,
   },
 
 
@@ -101,38 +85,21 @@ let cosmetics = [
     name: "Viking Helmet",
     rarity: "epic",
     type: "hat",
-    sprite: null,
-    frameWidth: 32,
-    frameHeight: 64,
-
-    offsetX: 0,
-    offsetY: 40,
+    sprite: null
   },
 
   {
     name: "Wizard Hat",
     rarity: "epic",
     type: "hat",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 64,
-
-    offsetX: 0,
-    offsetY: -128,
+    sprite: null
   },
 
   {
     name: "Superhero Cape",
     rarity: "epic",
     type: "body",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 32,
-
-    offsetX: 0,
-    offsetY: 0,
+    sprite: null
   },
 
 
@@ -141,39 +108,21 @@ let cosmetics = [
     name: "Golden Crown",
     rarity: "legendary",
     type: "hat",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 64,
-
-    offsetX: 0,
-    offsetY: -128,
+    sprite: null
   },
 
   {
     name: "Ice Crown",
     rarity: "legendary",
     type: "hat",
-    sprite: null,
-
-    frameWidth: 32,
-    frameHeight: 64,
-
-    offsetX: 0,
-    offsetY: 0,
+    sprite: null
   },
 
   {
     name: "Dragon Wings",
     rarity: "legendary",
     type: "body",
-    sprite: null,
-
-    frameWidth: 64,
-    frameHeight: 32,
-
-    offsetX: -128,
-    offsetY: 0,
+    sprite: null
   }
 ];
 
@@ -194,11 +143,111 @@ let switchDelay = 50;
 let numberOfSwitches = 0;
 let maxSwitches = 25;
 
+//variable for the background image
+let mainScreenBackground;
+
+// ============================================================
+// SHAPE SORT
+// ============================================================
+
+let shapeSortShapes = [];
+let shapeSortDragging = null;
+let shapeSortWarningBox = null;
+let shapeSortWarningStart = 0;
+let shapeSortConfetti = [];
+let shapeSortCompleted = false;
+let shapeSortRewardGiven = false;
+let shapeSortInitialized = false;
+
+let confettiColor = [
+  "#FF595E",
+  "#FFCA3A",
+  "#8AC926",
+  "#1982C4",
+  "#6A4C93"
+];
+
+const shapeSortBoxes = [
+  { x: 100, y: 525, w: 230, h: 130, color: "#E63946", label: "RED" },
+  { x: 385, y: 525, w: 230, h: 130, color: "#1982C4", label: "BLUE" },
+  { x: 670, y: 525, w: 230, h: 130, color: "#2A9D55", label: "GREEN" }
+];
+
+class Confetti {
+  constructor(_x, _y, _s) {
+    this.x = _x;
+    this.y = _y;
+    this.speed = _s;
+    this.time = random(0, 100);
+    this.color = random(confettiColor);
+    this.amp = random(2, 30);
+    this.phase = random(0.5, 2);
+    this.size = random(width / 25, height / 50);
+    this.form = round(random(0, 1));
+  }
+
+  confettiDisplay() {
+    fill(this.color);
+    noStroke();
+    push();
+    translate(this.x, this.y);
+    translate(
+      this.amp * sin(this.time * this.phase),
+      this.speed * cos(2 * this.time * this.phase)
+    );
+    rotate(this.time);
+    rectMode(CENTER);
+    scale(
+      cos(this.time / 4),
+      sin(this.time / 4)
+    );
+
+    if (this.form === 0) {
+      rect(
+        0,
+        0,
+        this.size,
+        this.size / 2
+      );
+    } else {
+      ellipse(
+        0,
+        0,
+        this.size
+      );
+    }
+
+    pop();
+
+    this.time = this.time + 0.1;
+    this.speed += 1 / 200;
+    this.y += this.speed;
+  }
+}
+
+function mouseDragged() {
+
+  if (screen === "shapeSort") {
+    shapeSortMouseDragged();
+  }
+}
+
+function mouseReleased() {
+
+  if (screen === "shapeSort") {
+    shapeSortMouseReleased();
+  }
+}
+
 // ============================================================
 // PRELOAD
 // ============================================================
 
 function preload() {
+
+  vcrFont = loadFont(
+    "assets/font/VCR_OSD_MONO_1.001.ttf"
+  );
 
   // Load the Yeti spritesheet
   yetiSpriteSheet = loadImage(
@@ -217,7 +266,7 @@ function preload() {
   );
 
   // Load the Blue Scarf image
-  blueScarfImage = loadImage(
+ /* blueScarfImage = loadImage(
     "assets/cosmetics/blue_scarf.png"
   );
 
@@ -235,7 +284,7 @@ function preload() {
   wizardHatImage = loadImage(
     "assets/cosmetics/wizard_hat.png"
   );
-
+*/
   // Load the Superhero Cape image
   superheroCapeImage = loadImage(
     "assets/cosmetics/superhero_cape.png"
@@ -245,22 +294,22 @@ function preload() {
   goldenCrownImage = loadImage(
     "assets/cosmetics/golden_crown.png"
   );
-
+/*
   // Load the Ice Crown image
   iceCrownImage = loadImage(
     "assets/cosmetics/ice_crown.png"
   );
+*/
 
-
-//connect images to cosmetics
+// connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
-cosmetics[1].sprite = blueScarfImage;
-cosmetics[2].sprite = sunglassesImage;
-cosmetics[3].sprite = vikingHelmetImage;
-cosmetics[4].sprite = wizardHatImage;
+//cosmetics[1].sprite = blueScarfImage;
+//cosmetics[2].sprite = sunglassesImage;
+//cosmetics[3].sprite = vikingHelmetImage;
+//cosmetics[4].sprite = wizardHatImage;
 cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
-cosmetics[7].sprite = iceCrownImage;
+//cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
 
 
@@ -281,6 +330,13 @@ function setup() {
 
   // Prevent browser from blurring the canvas
   canvas.elt.style.imageRendering = "pixelated";
+
+  textFont(vcrFont);
+
+  //intiialize the background picture for the front page
+    loadImage("assets/yeti/mainpage.png", img => {
+    mainScreenBackground = img;
+  });
 }
 
 // ============================================================
@@ -335,7 +391,12 @@ function draw() {
 
 function titleScreen() {
 
-  background("#BCE9FF");
+  if (mainScreenBackground) {
+    imageMode(CORNER);
+    image(mainScreenBackground, 0, 0, width, height);
+  } else {
+    background("#BCE9FF");
+  }
 
   fill("white");
   stroke("#4A90C2");
@@ -348,13 +409,9 @@ function titleScreen() {
 
   noStroke();
 
-
   drawButton("GAMES", 350, 230, 300, 70);
-
   drawButton("SHOP/LOCKER", 350, 320, 300, 70);
-
   drawButton("SETTINGS", 350, 410, 300, 70);
-
   drawButton("QUIT", 350, 500, 300, 70);
 }
 
@@ -841,77 +898,47 @@ function drawEquippedCosmetic(name, x, y) {
   let cosmetic = getCosmeticByName(name);
 
   if (
-    cosmetic === null ||
-    cosmetic.sprite === null
+    cosmetic !== null &&
+    cosmetic.sprite !== null
   ) {
-    return;
+
+    let spriteWidth = 32;
+    let spriteHeight = 32;
+
+    let spriteScale = 8;
+
+    let renderWidth = spriteWidth * spriteScale;
+    let renderHeight = spriteHeight * spriteScale;
+
+
+    // Use SAME animation frame as Yeti
+    let sx = 0;
+
+    let sy =
+      currentYetiFrame * spriteHeight;
+
+
+    imageMode(CENTER);
+
+    image(
+      cosmetic.sprite,
+
+      // Same location as Yeti
+      x,
+      y,
+
+      // Same size as Yeti
+      renderWidth,
+      renderHeight,
+
+      // Slice correct cosmetic frame
+      sx,
+      sy,
+
+      spriteWidth,
+      spriteHeight
+    );
   }
-
-
-  // ========================================
-  // COSMETIC FRAME INFORMATION
-  // ========================================
-
-  let frameWidth = cosmetic.frameWidth;
-  let frameHeight = cosmetic.frameHeight;
-
-  let scale = 8;
-
-
-  // ========================================
-  // ANIMATION FRAME
-  // ========================================
-
-  // Vertical spritesheets
-  let sx = 0;
-
-  let sy =
-    currentYetiFrame * frameHeight;
-
-
-  // ========================================
-  // SIZE ON SCREEN
-  // ========================================
-
-  let renderWidth =
-    frameWidth * scale;
-
-  let renderHeight =
-    frameHeight * scale;
-
-
-  // ========================================
-  // POSITION
-  // ========================================
-
-  let drawX =
-    x + cosmetic.offsetX;
-
-  let drawY =
-    y + cosmetic.offsetY;
-
-
-  // ========================================
-  // DRAW COSMETIC
-  // ========================================
-
-  imageMode(CENTER);
-
-  image(
-    cosmetic.sprite,
-
-    drawX,
-    drawY,
-
-    renderWidth,
-    renderHeight,
-
-    sx,
-    sy,
-
-    frameWidth,
-    frameHeight
-  );
 }
 
 // ============================================================
@@ -1071,22 +1098,349 @@ function shapeSortScreen() {
 
   drawTitle("SHAPE SORT");
 
+  drawShapeSortBoxes();
+  drawShapeSortShapes();
+  drawShapeSortWarning();
+  drawShapeSortConfetti();
 
-  fill("black");
+  if (shapeSortCompleted) {
+    drawShapeSortCompletion();
+  } else {
+    drawBackButton();
+  }
+}
 
-  textAlign(CENTER, CENTER);
+function resetShapeSortGame() {
 
-  textSize(25);
+  shapeSortShapes = [];
+  shapeSortDragging = null;
+  shapeSortWarningBox = null;
+  shapeSortWarningStart = 0;
+  shapeSortConfetti = [];
+  shapeSortCompleted = false;
+  shapeSortRewardGiven = false;
 
+  let shapeTypes = [
+    { type: "circle", colorType: "red", color: "#E63946" },
+    { type: "square", colorType: "blue", color: "#1982C4" },
+    { type: "triangle", colorType: "green", color: "#2A9D55" }
+  ];
 
-  text(
-    "Shape sorting game goes here",
-    width / 2,
-    350
+  for (let shapeType of shapeTypes) {
+    for (let i = 0; i < 5; i++) {
+      let position = findShapeSortSpawnPosition();
+
+      shapeSortShapes.push({
+        type: shapeType.type,
+        colorType: shapeType.colorType,
+        color: shapeType.color,
+        x: position.x,
+        y: position.y,
+        homeX: position.x,
+        homeY: position.y,
+        dragStartX: position.x,
+        dragStartY: position.y,
+        sorted: false
+      });
+    }
+  }
+
+  shapeSortInitialized = true;
+}
+
+function findShapeSortSpawnPosition() {
+
+  for (let attempt = 0; attempt < 100; attempt++) {
+    let position = {
+      x: random(170, 830),
+      y: random(145, 430)
+    };
+
+    let tooClose = false;
+
+    for (let shape of shapeSortShapes) {
+      if (dist(position.x, position.y, shape.x, shape.y) < 70) {
+        tooClose = true;
+        break;
+      }
+    }
+
+    if (!tooClose) {
+      return position;
+    }
+  }
+
+  return {
+    x: random(170, 830),
+    y: random(145, 430)
+  };
+}
+
+function drawShapeSortBoxes() {
+
+  for (let box of shapeSortBoxes) {
+    push();
+    rectMode(CORNER);
+    noFill();
+    stroke(box.color);
+    strokeWeight(6);
+    rect(box.x, box.y, box.w, box.h, 18);
+
+    noStroke();
+    fill(box.color);
+    textAlign(CENTER, CENTER);
+    textSize(25);
+    text(box.label, box.x + box.w / 2, box.y - 22);
+    pop();
+  }
+}
+
+function drawShapeSortShapes() {
+
+  for (let shape of shapeSortShapes) {
+    drawShapeSortShape(shape);
+  }
+}
+
+function drawShapeSortShape(shape) {
+
+  push();
+  translate(shape.x, shape.y);
+  noStroke();
+  fill(shape.color);
+
+  if (shape.type === "circle") {
+    ellipse(0, 0, 48, 48);
+  } else if (shape.type === "square") {
+    rectMode(CENTER);
+    rect(0, 0, 48, 48, 4);
+  } else {
+    triangle(0, -28, -28, 22, 28, 22);
+  }
+
+  if (shapeSortDragging === shape) {
+    noFill();
+    stroke("white");
+    strokeWeight(4);
+    ellipse(0, 0, 66, 66);
+  }
+
+  pop();
+}
+
+function shapeSortMousePressed() {
+
+  if (shapeSortCompleted) {
+    if (insideButton(350, 600, 300, 55)) {
+      screen = "games";
+    }
+    return;
+  }
+
+  if (insideButton(30, 30, 130, 55)) {
+    screen = "games";
+    shapeSortDragging = null;
+    return;
+  }
+
+  for (let i = shapeSortShapes.length - 1; i >= 0; i--) {
+    let shape = shapeSortShapes[i];
+
+    if (!shape.sorted && shapeSortShapeContains(shape, mouseX, mouseY)) {
+      shapeSortDragging = shape;
+      shape.dragStartX = shape.x;
+      shape.dragStartY = shape.y;
+      return;
+    }
+  }
+}
+
+function shapeSortMouseDragged() {
+
+  if (shapeSortDragging !== null) {
+    shapeSortDragging.x = constrain(mouseX, 30, width - 30);
+    shapeSortDragging.y = constrain(mouseY, 100, height - 35);
+  }
+}
+
+function shapeSortMouseReleased() {
+
+  if (shapeSortDragging === null) {
+    return;
+  }
+
+  let shape = shapeSortDragging;
+  shapeSortDragging = null;
+
+  let droppedBox = getShapeSortBoxAt(shape.x, shape.y);
+
+  if (droppedBox === null) {
+    shape.x = shape.dragStartX;
+    shape.y = shape.dragStartY;
+    return;
+  }
+
+  if (droppedBox.colorType === shape.colorType) {
+    shape.sorted = true;
+    arrangeShapeSortShape(shape, droppedBox);
+    createShapeSortConfetti(droppedBox);
+    checkShapeSortCompletion();
+  } else {
+    shape.x = shape.dragStartX;
+    shape.y = shape.dragStartY;
+    shapeSortWarningBox = droppedBox;
+    shapeSortWarningStart = millis();
+  }
+}
+
+function shapeSortShapeContains(shape, x, y) {
+
+  if (shape.type === "circle") {
+    return dist(x, y, shape.x, shape.y) < 34;
+  }
+
+  return (
+    x > shape.x - 34 &&
+    x < shape.x + 34 &&
+    y > shape.y - 34 &&
+    y < shape.y + 34
   );
+}
 
+function getShapeSortBoxAt(x, y) {
 
-  drawBackButton();
+  for (let i = 0; i < shapeSortBoxes.length; i++) {
+    let box = shapeSortBoxes[i];
+
+    if (
+      x > box.x &&
+      x < box.x + box.w &&
+      y > box.y &&
+      y < box.y + box.h
+    ) {
+      return {
+        index: i,
+        x: box.x,
+        y: box.y,
+        w: box.w,
+        h: box.h,
+        colorType: ["red", "blue", "green"][i]
+      };
+    }
+  }
+
+  return null;
+}
+
+function arrangeShapeSortShape(shape, box) {
+
+  let sortedShapes = shapeSortShapes.filter(function (candidate) {
+    return candidate.sorted &&
+      candidate.colorType === shape.colorType;
+  });
+
+  let index = sortedShapes.indexOf(shape);
+  let positions = [
+    { x: 55, y: 45 },
+    { x: 115, y: 45 },
+    { x: 175, y: 45 },
+    { x: 85, y: 95 },
+    { x: 145, y: 95 }
+  ];
+
+  shape.x = box.x + positions[index].x;
+  shape.y = box.y + positions[index].y;
+}
+
+function drawShapeSortWarning() {
+
+  if (
+    shapeSortWarningBox === null ||
+    millis() - shapeSortWarningStart > 1200
+  ) {
+    return;
+  }
+
+  push();
+  fill("#D62828");
+  stroke("white");
+  strokeWeight(3);
+  textAlign(CENTER, CENTER);
+  textSize(42);
+  text("!", shapeSortWarningBox.x + shapeSortWarningBox.w / 2,
+    shapeSortWarningBox.y - 58);
+  pop();
+}
+
+function createShapeSortConfetti(box) {
+
+  for (let i = 0; i < 20; i++) {
+    shapeSortConfetti.push(
+      new Confetti(
+        box.x + box.w / 2 + random(-40, 40),
+        box.y + 20,
+        random(-3, -1)
+      )
+    );
+  }
+}
+
+function drawShapeSortConfetti() {
+
+  for (let i = shapeSortConfetti.length - 1; i >= 0; i--) {
+    let confetti = shapeSortConfetti[i];
+    confetti.confettiDisplay();
+
+    if (confetti.y > height + 80) {
+      shapeSortConfetti.splice(i, 1);
+    }
+  }
+}
+
+function checkShapeSortCompletion() {
+
+  if (
+    !shapeSortCompleted &&
+    shapeSortShapes.every(function (shape) {
+      return shape.sorted;
+    })
+  ) {
+    shapeSortCompleted = true;
+
+    if (!shapeSortRewardGiven) {
+      gems += 50;
+      shapeSortRewardGiven = true;
+    }
+
+    for (let i = 0; i < 150; i++) {
+      shapeSortConfetti.push(
+        new Confetti(
+          random(width),
+          random(-100, 100),
+          random(1, 4)
+        )
+      );
+    }
+  }
+}
+
+function drawShapeSortCompletion() {
+
+  push();
+  fill(255, 255, 255, 220);
+  noStroke();
+  rectMode(CORNER);
+  rect(230, 160, 540, 300, 25);
+
+  fill("#17324D");
+  textAlign(CENTER, CENTER);
+  textSize(58);
+  text("YOU DID IT!", width / 2, 250);
+  textSize(34);
+  text("+50 GEMS", width / 2, 330);
+  pop();
+
+  drawButton("BACK TO GAMES", 350, 600, 300, 55);
 }
 
 
@@ -1465,6 +1819,11 @@ function insideButton(x, y, w, h) {
 
 function mousePressed() {
 
+  if (screen === "shapeSort") {
+    shapeSortMousePressed();
+    return;
+  }
+
 
   // ==========================================================
   // TITLE SCREEN
@@ -1547,6 +1906,7 @@ function mousePressed() {
       )
     ) {
 
+      resetShapeSortGame();
       screen = "shapeSort";
     }
 
