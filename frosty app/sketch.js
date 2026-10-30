@@ -236,13 +236,6 @@ function preload() {
   vcrFont = loadFont(
     "assets/font/VCR_OSD_MONO_1.001.ttf"
   );
-}
-
-// ============================================================
-// PRELOAD
-// ============================================================
-
-function preload() {
 
   // Load the Yeti spritesheet
   yetiSpriteSheet = loadImage(
