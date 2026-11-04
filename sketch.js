@@ -19,7 +19,15 @@ let yetiSpriteSheet;
 let currentYetiFrame = 0;
 let vcrFont;
 
-//let dragonWingsImage;
+let dragonWingsImage;
+let redBeanieImage;
+let blueScarfImage;
+let sunglassesImage;
+let vikingHelmetImage;
+let wizardHatImage;
+let superheroCapeImage;
+let goldenCrownImage;
+let iceCrownImage;
 
 // Popup message variables
 let popupMessage = "";
@@ -61,12 +69,10 @@ let cosmetics = [
     rarity: "common",
     type: "hat",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 64,
-
     offsetX: 0,
-    offsetY: 40,
+    offsetY: 40
   },
 
   {
@@ -74,12 +80,10 @@ let cosmetics = [
     rarity: "common",
     type: "neck",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 32,
-
     offsetX: 0,
-    offsetY: 0,
+    offsetY: 0
   },
 
   {
@@ -87,6 +91,10 @@ let cosmetics = [
     rarity: "common",
     type: "face",
     sprite: null,
+    frameWidth: 32,
+    frameHeight: 32,
+    offsetX: 0,
+    offsetY: 0,
     
     frameWidth: 32,
     frameHeight: 32,
@@ -104,9 +112,8 @@ let cosmetics = [
     sprite: null,
     frameWidth: 32,
     frameHeight: 64,
-
     offsetX: 0,
-    offsetY: 40,
+    offsetY: 40
   },
 
   {
@@ -114,12 +121,10 @@ let cosmetics = [
     rarity: "epic",
     type: "hat",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 64,
-
     offsetX: 0,
-    offsetY: -128,
+    offsetY: -128
   },
 
   {
@@ -127,12 +132,10 @@ let cosmetics = [
     rarity: "epic",
     type: "body",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 32,
-
     offsetX: 0,
-    offsetY: 0,
+    offsetY: 0
   },
 
 
@@ -142,12 +145,10 @@ let cosmetics = [
     rarity: "legendary",
     type: "hat",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 64,
-
     offsetX: 0,
-    offsetY: -128,
+    offsetY: -128
   },
 
   {
@@ -155,25 +156,23 @@ let cosmetics = [
     rarity: "legendary",
     type: "hat",
     sprite: null,
-
     frameWidth: 32,
     frameHeight: 64,
-
     offsetX: 0,
-    offsetY: 0,
+    offsetY: 0
   },
 
   {
-    name: "Dragon Wings",
-    rarity: "legendary",
-    type: "body",
-    sprite: null,
+  name: "Dragon Wings",
+  rarity: "legendary",
+  type: "body",
+  sprite: null,
 
-    frameWidth: 96,
-    frameHeight: 32,
+  frameWidth: 96,
+  frameHeight: 32,
 
-    offsetX: 0,
-    offsetY: 0,
+  offsetX: 0,
+  offsetY: 0
   }
 ];
 
@@ -196,6 +195,17 @@ let maxSwitches = 25;
 
 //variable for the background image
 let mainScreenBackground;
+
+// -------------------------
+// AUDIO SETTINGS
+// -------------------------
+
+let musicVolume = 0.5;
+let effectsVolume = 0.5;
+let musicSlider;
+let effectsSlider;
+let musicTrack;
+let gameCanvas;
 
 // ============================================================
 // TOWER DEFENSE
@@ -320,6 +330,10 @@ function mouseReleased() {
 
 function preload() {
 
+  musicTrack = loadSound(
+   "assets/audio/background_music.mp3"
+  );
+
   vcrFont = loadFont(
     "assets/font/VCR_OSD_MONO_1.001.ttf"
   );
@@ -345,21 +359,17 @@ function preload() {
     "assets/cosmetics/blue_scarf.png"
   );
 
-  // Load the Sunglasses image
   sunglassesImage = loadImage(
     "assets/cosmetics/sunglasses.png"
   );
 
-  // Load the Viking Helmet image
   vikingHelmetImage = loadImage(
     "assets/cosmetics/viking_helmet.png"
   );
 
-  // Load the Wizard Hat image
   wizardHatImage = loadImage(
     "assets/cosmetics/wizard_hat.png"
   );
-
   // Load the Superhero Cape image
   superheroCapeImage = loadImage(
     "assets/cosmetics/superhero_cape.png"
@@ -376,6 +386,7 @@ function preload() {
   );
 
 
+// connect images to cosmetics
 // connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
 cosmetics[1].sprite = blueScarfImage;
@@ -398,15 +409,27 @@ cosmetics[8].sprite = dragonWingsImage;
 
 function setup() {
 
-  let canvas = createCanvas(1000, 700);
+  gameCanvas = createCanvas(1000, 700);
 
   // Keep pixel art sharp when enlarged
   noSmooth();
 
   // Prevent browser from blurring the canvas
-  canvas.elt.style.imageRendering = "pixelated";
+  gameCanvas.elt.style.imageRendering = "pixelated";
 
   textFont(vcrFont);
+
+  musicSlider = createSlider(0, 1, musicVolume, 0.01);
+  effectsSlider = createSlider(0, 1, effectsVolume, 0.01);
+
+  [musicSlider, effectsSlider].forEach((slider) => {
+   slider.style("width", "300px");
+   slider.style("accent-color", "#4A90C2");
+   slider.input(updateAudioVolumes);
+});
+
+  updateAudioVolumes();
+  updateSettingsSlidersVisibility();
 
   //intiialize the background picture for the front page
     loadImage("assets/yeti/mainpage.png", img => {
@@ -419,6 +442,8 @@ function setup() {
 // ============================================================
 
 function draw() {
+
+  updateSettingsSlidersVisibility();
 
   if (screen === "title") {
     titleScreen();
@@ -466,6 +491,12 @@ function draw() {
 
 function titleScreen() {
 
+  if (mainScreenBackground) {
+    imageMode(CORNER);
+    image(mainScreenBackground, 0, 0, width, height);
+  } else {
+    background("#BCE9FF");
+  }
   if (mainScreenBackground) {
     imageMode(CORNER);
     image(mainScreenBackground, 0, 0, width, height);
@@ -979,7 +1010,6 @@ function drawEquippedCosmetic(name, x, y, spriteScale) {
     return;
   }
 
-
   // ========================================
   // COSMETIC FRAME INFORMATION
   // ========================================
@@ -987,40 +1017,30 @@ function drawEquippedCosmetic(name, x, y, spriteScale) {
   let frameWidth = cosmetic.frameWidth;
   let frameHeight = cosmetic.frameHeight;
 
-
   // ========================================
   // ANIMATION FRAME
   // ========================================
 
-  // Your cosmetic spritesheets are vertical
   let sx = 0;
-
-  let sy =
-    currentYetiFrame * frameHeight;
-
+  let sy = currentYetiFrame * frameHeight;
 
   // ========================================
   // SIZE ON SCREEN
   // ========================================
 
-  let renderWidth =
-    frameWidth * spriteScale;
-
-  let renderHeight =
-    frameHeight * spriteScale;
-
+  let renderWidth = frameWidth * spriteScale;
+  let renderHeight = frameHeight * spriteScale;
 
   // ========================================
   // POSITION
   // ========================================
 
-  // Scale the offsets too!
+  // Scale offsets relative to the original scale of 8
   let drawX =
     x + (cosmetic.offsetX / 8) * spriteScale;
 
   let drawY =
     y + (cosmetic.offsetY / 8) * spriteScale;
-
 
   // ========================================
   // DRAW COSMETIC
@@ -1044,7 +1064,6 @@ function drawEquippedCosmetic(name, x, y, spriteScale) {
     frameHeight
   );
 }
-
 // ============================================================
 // DRAW YETI
 // ============================================================
@@ -1174,6 +1193,11 @@ function settingsScreen() {
     250
   );
 
+  text(
+    `${Math.round(musicVolume * 100)}%`,
+    825,
+    250
+  );
 
   text(
     "Sound + FX",
@@ -1181,6 +1205,11 @@ function settingsScreen() {
     320
   );
 
+  text(
+    `${Math.round(effectsVolume * 100)}%`,
+    825,
+    320
+  );
 
   text(
     "Webcam",
@@ -1190,6 +1219,57 @@ function settingsScreen() {
 
 
   drawBackButton();
+}
+
+function updateAudioVolumes() {
+
+  musicVolume = musicSlider.value();
+  effectsVolume = effectsSlider.value();
+
+  if (musicTrack) {
+    musicTrack.setVolume(musicVolume);
+  }
+}
+
+
+function updateSettingsSlidersVisibility() {
+
+  if (!musicSlider || !effectsSlider || !gameCanvas) {
+    return;
+  }
+
+  let visible = screen === "settings";
+
+  if (visible) {
+    musicSlider.show();
+    effectsSlider.show();
+
+    positionSliderAtCanvasCoordinate(musicSlider, 480, 250, 300);
+    positionSliderAtCanvasCoordinate(effectsSlider, 480, 320, 300);
+  } else {
+    musicSlider.hide();
+    effectsSlider.hide();
+  }
+}
+
+function positionSliderAtCanvasCoordinate(slider, canvasX, canvasY, canvasWidth) {
+
+  let canvasRect = gameCanvas.elt.getBoundingClientRect();
+  let scaleX = canvasRect.width / width;
+  let scaleY = canvasRect.height / height;
+  let sliderWidth = canvasWidth * scaleX;
+
+  slider.style("width", `${sliderWidth}px`);
+
+  let sliderRect = slider.elt.getBoundingClientRect();
+  let pageX = window.scrollX + canvasRect.left + canvasX * scaleX;
+  let pageY =
+    window.scrollY +
+    canvasRect.top +
+    canvasY * scaleY -
+    sliderRect.height / 2;
+
+  slider.position(pageX, pageY);
 }
 
 
@@ -2468,12 +2548,26 @@ function insideButton(x, y, w, h) {
   );
 }
 
+function startMusic() {
+
+  if (musicTrack && !musicTrack.isPlaying()) {
+
+    userStartAudio();
+
+    musicTrack.setLoop(true);
+    musicTrack.setVolume(musicVolume);
+    musicTrack.play();
+  }
+}
+
 
 // ============================================================
 // MOUSE CLICKS / NAVIGATION
 // ============================================================
 
 function mousePressed() {
+
+    startMusic();
 
   if (screen === "shapeSort") {
     shapeSortMousePressed();
