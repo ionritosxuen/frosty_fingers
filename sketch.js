@@ -225,9 +225,9 @@ let confettiColor = [
 ];
 
 const shapeSortBoxes = [
-  { x: 100, y: 525, w: 230, h: 130, color: "#E63946", label: "RED" },
-  { x: 385, y: 525, w: 230, h: 130, color: "#1982C4", label: "BLUE" },
-  { x: 670, y: 525, w: 230, h: 130, color: "#2A9D55", label: "GREEN" }
+  { x: 100, y: 500, w: 260, h: 150, color: "#E63946", label: "RED" },
+  { x: 385, y: 500, w: 260, h: 150, color: "#1982C4", label: "BLUE" },
+  { x: 670, y: 500, w: 260, h: 150, color: "#2A9D55", label: "GREEN" }
 ];
 
 class Confetti {
@@ -354,7 +354,6 @@ function preload() {
   iceCrownImage = loadImage(
     "assets/cosmetics/ice_crown.png"
   );
-*/
 
 // connect images to cosmetics
 // connect images to cosmetics
@@ -974,8 +973,8 @@ function drawEquippedCosmetic(name, x, y) {
   let cosmetic = getCosmeticByName(name);
 
   if (
-    cosmetic !== null &&
-    cosmetic.sprite !== null
+    cosmetic === null ||
+    cosmetic.sprite === null
   ) {
     return;
   }
@@ -990,27 +989,18 @@ function drawEquippedCosmetic(name, x, y) {
   let drawX = x + cosmetic.offsetX;
   let drawY = y + cosmetic.offsetY;
 
-    imageMode(CENTER);
-
-    image(
-      cosmetic.sprite,
-
-      // Same location as Yeti
-      x,
-      y,
-
-      // Same size as Yeti
-      renderWidth,
-      renderHeight,
-
-      // Slice correct cosmetic frame
-      sx,
-      sy,
-
-      spriteWidth,
-      spriteHeight
-    );
-  }
+  imageMode(CENTER);
+  image(
+    cosmetic.sprite,
+    drawX,
+    drawY,
+    renderWidth,
+    renderHeight,
+    sx,
+    sy,
+    frameWidth,
+    frameHeight
+  );
 }
 
 // ============================================================
@@ -1317,7 +1307,7 @@ function drawShapeSortBoxes() {
     noFill();
     stroke(box.color);
     strokeWeight(6);
-    rect(box.x, box.y, box.w, box.h, 18);
+    rect(box.x, box.y, box.w, box.h, 25);
 
     noStroke();
     fill(box.color);
@@ -1343,12 +1333,12 @@ function drawShapeSortShape(shape) {
   fill(shape.color);
 
   if (shape.type === "circle") {
-    ellipse(0, 0, 48, 48);
+    ellipse(0, 0, 40, 40);
   } else if (shape.type === "square") {
     rectMode(CENTER);
-    rect(0, 0, 48, 48, 4);
+    rect(0, 0, 40, 40, 4);
   } else {
-    triangle(0, -28, -28, 22, 28, 22);
+    triangle(0, -20, -20, 22, 20, 22);
   }
 
   if (shapeSortDragging === shape) {
@@ -1389,10 +1379,21 @@ function shapeSortMousePressed() {
 }
 
 function shapeSortMouseDragged() {
-
   if (shapeSortDragging !== null) {
-    shapeSortDragging.x = constrain(mouseX, 30, width - 30);
-    shapeSortDragging.y = constrain(mouseY, 100, height - 35);
+
+    let shapeRadius = 28;
+
+    shapeSortDragging.x = constrain(
+      mouseX,
+      shapeRadius,
+      width - shapeRadius
+    );
+
+    shapeSortDragging.y = constrain(
+      mouseY,
+      110 + shapeRadius,
+      height - shapeRadius
+    );
   }
 }
 
@@ -1472,17 +1473,30 @@ function arrangeShapeSortShape(shape, box) {
       candidate.colorType === shape.colorType;
   });
 
-  let index = sortedShapes.indexOf(shape);
+  // Number already sorted determines the slot.
+  let index = sortedShapes.length - 1;
+
   let positions = [
-    { x: 55, y: 45 },
-    { x: 115, y: 45 },
-    { x: 175, y: 45 },
-    { x: 85, y: 95 },
-    { x: 145, y: 95 }
+    { x: 55,  y: 45 },  // 1
+    { x: 115, y: 45 },  // 2
+    { x: 175, y: 45 },  // 3
+    { x: 85,  y: 95 },  // 4
+    { x: 145, y: 95 }   // 5
   ];
+
+  console.log(
+    "SORTING:",
+    shape.colorType,
+    "index:",
+    index,
+    "number sorted:",
+    sortedShapes.length
+  );
 
   shape.x = box.x + positions[index].x;
   shape.y = box.y + positions[index].y;
+
+  console.log("FINAL:", shape.x, shape.y);
 }
 
 function drawShapeSortWarning() {
