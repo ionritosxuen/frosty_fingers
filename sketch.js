@@ -203,6 +203,12 @@ let effectsSlider;
 let musicTrack;
 let gameCanvas;
 
+//Shape sort click sound effect
+let shapeSortClickSound;
+
+//game win yay sound effect
+let shapeSortYaySound;
+
 // ============================================================
 // SHAPE SORT
 // ============================================================
@@ -304,6 +310,14 @@ function preload() {
 
   musicTrack = loadSound(
    "assets/audio/background_music.mp3"
+  );
+
+  shapeSortClickSound = loadSound(
+    "assets/audio/shape_sort_click.mp3"
+  );
+
+  shapeSortYaySound = loadSound(
+    "assets/audio/shape_sort_yay.mp3"
   );
 
   vcrFont = loadFont(
@@ -1160,12 +1174,19 @@ function settingsScreen() {
 }
 
 function updateAudioVolumes() {
-
   musicVolume = musicSlider.value();
   effectsVolume = effectsSlider.value();
 
   if (musicTrack) {
     musicTrack.setVolume(musicVolume);
+  }
+
+  if (shapeSortClickSound) {
+    shapeSortClickSound.setVolume(effectsVolume);
+  }
+
+  if (shapeSortYaySound) {
+    shapeSortYaySound.setVolume(effectsVolume);
   }
 }
 
@@ -1351,7 +1372,24 @@ function drawShapeSortShape(shape) {
   pop();
 }
 
+function shapeSortClickSFX() {
+  if (shapeSortClickSound) {
+    shapeSortClickSound.setVolume(effectsVolume);
+    shapeSortClickSound.play();
+  }
+
+}
+
+function shapeSortYaySFX() {
+  if (shapeSortYaySound) {
+    shapeSortYaySound.setVolume(effectsVolume);
+    shapeSortYaySound.play();
+  }
+}
+
 function shapeSortMousePressed() {
+
+
 
   if (shapeSortCompleted) {
     if (insideButton(350, 600, 300, 55)) {
@@ -1373,6 +1411,7 @@ function shapeSortMousePressed() {
       shapeSortDragging = shape;
       shape.dragStartX = shape.x;
       shape.dragStartY = shape.y;
+      shapeSortClickSFX();
       return;
     }
   }
@@ -1552,7 +1591,11 @@ function checkShapeSortCompletion() {
       return shape.sorted;
     })
   ) {
+
     shapeSortCompleted = true;
+
+    // PLAY YAY ONCE
+    shapeSortYaySFX();
 
     if (!shapeSortRewardGiven) {
       gems += 50;
@@ -1572,7 +1615,6 @@ function checkShapeSortCompletion() {
 }
 
 function drawShapeSortCompletion() {
-
   push();
   fill(255, 255, 255, 220);
   noStroke();
@@ -1971,7 +2013,7 @@ function startMusic() {
   }
 }
 
-
+a
 // ============================================================
 // MOUSE CLICKS / NAVIGATION
 // ============================================================
