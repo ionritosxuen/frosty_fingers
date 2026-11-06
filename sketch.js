@@ -209,6 +209,21 @@ let shapeSortClickSound;
 //game win yay sound effect
 let shapeSortYaySound;
 
+// -------------------------
+// TOWER DEFENSE
+// -------------------------
+
+let tdEnemies = [];
+let tdInitialized = false;
+let tdRound = 1;
+let tdEnemiesToSpawn = 0;
+let tdEnemiesSpawned = 0;
+let tdLastSpawnTime = 0;
+let tdSpawnDelay = 1200;
+let tdWaveActive = false;
+let tdNextRoundTime = 0;
+let tdRoundDelay = 2000;
+
 // ============================================================
 // SHAPE SORT
 // ============================================================
@@ -372,13 +387,13 @@ function preload() {
 // connect images to cosmetics
 // connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
-//cosmetics[1].sprite = blueScarfImage;
-//cosmetics[2].sprite = sunglassesImage;
-//cosmetics[3].sprite = vikingHelmetImage;
-//cosmetics[4].sprite = wizardHatImage;
+cosmetics[1].sprite = blueScarfImage;
+cosmetics[2].sprite = sunglassesImage;
+cosmetics[3].sprite = vikingHelmetImage;
+cosmetics[4].sprite = wizardHatImage;
 cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
-//cosmetics[7].sprite = iceCrownImage;
+cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
 
 
@@ -978,7 +993,7 @@ function getCosmeticByName(name) {
 }
 
 
-function drawEquippedCosmetic(name, x, y) {
+function drawEquippedCosmetic(name, x, y, spriteScale = 8) {
 
   if (name === "none") {
     return;
@@ -995,13 +1010,12 @@ function drawEquippedCosmetic(name, x, y) {
 
   let frameWidth = cosmetic.frameWidth;
   let frameHeight = cosmetic.frameHeight;
-  let scale = 8;
   let sx = 0;
   let sy = currentYetiFrame * frameHeight;
-  let renderWidth = frameWidth * scale;
-  let renderHeight = frameHeight * scale;
-  let drawX = x + cosmetic.offsetX;
-  let drawY = y + cosmetic.offsetY;
+  let renderWidth = frameWidth * spriteScale;
+  let renderHeight = frameHeight * spriteScale;
+  let drawX = x + (cosmetic.offsetX / 8) * spriteScale;
+  let drawY = y + (cosmetic.offsetY / 8) * spriteScale;
 
   imageMode(CENTER);
   image(
@@ -1021,14 +1035,11 @@ function drawEquippedCosmetic(name, x, y) {
 // DRAW YETI
 // ============================================================
 
-function drawYeti(x, y) {
+function drawYeti(x, y, spriteScale = 8) {
 
   // Size of ONE animation frame
   let spriteWidth = 32;
   let spriteHeight = 32;
-
-  // 32 pixels × 8 = 256 pixels on screen
-  let spriteScale = 8;
 
   let renderWidth = spriteWidth * spriteScale;
   let renderHeight = spriteHeight * spriteScale;
@@ -1097,26 +1108,22 @@ function drawYeti(x, y) {
 
 drawEquippedCosmetic(
   equippedCosmetics.body,
-  x,
-  y
+  x, y, spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.neck,
-  x,
-  y
+  x, y, spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.face,
-  x,
-  y
+  x, y, spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.hat,
-  x,
-  y
+  x, y, spriteScale
 );
 
 }
@@ -1666,27 +1673,171 @@ function buildingScreen() {
 // TOWER DEFENSE GAME
 // ============================================================
 
+class TDTowerEnemy {
+  constructor(path) {
+    this.path = path;
+    this.pathPoint = 0;
+    this.x = path[0].x;
+    this.y = path[0].y;
+    this.speed = 2;
+    this.size = 40;
+    this.reachedYeti = false;
+  }
+
+  move() {
+    let target = this.path[this.pathPoint + 1];
+    if (!target) {
+      this.reachedYeti = true;
+      return;
+    }
+
+    let dx = target.x - this.x;
+    let dy = target.y - this.y;
+    let distance = dist(this.x, this.y, target.x, target.y);
+
+    if (distance < this.speed) {
+      this.x = target.x;
+      this.y = target.y;
+      this.pathPoint++;
+    } else {
+      this.x += (dx / distance) * this.speed;
+      this.y += (dy / distance) * this.speed;
+    }
+  }
+
+  display() {
+    push();
+    fill("#E63946");
+    stroke("white");
+    strokeWeight(3);
+    rectMode(CENTER);
+    rect(this.x, this.y, this.size, this.size, 8);
+    fill("white");
+    noStroke();
+    circle(this.x - 8, this.y - 5, 6);
+    circle(this.x + 8, this.y - 5, 6);
+    pop();
+  }
+}
+
+const tdBottomPath = [
+  { x: 500, y: 720 }, { x: 500, y: 500 },
+  { x: 500, y: 300 }, { x: 500, y: 230 }
+];
+
+const tdLeftPath = [
+  { x: -30, y: 500 }, { x: 300, y: 500 },
+  { x: 500, y: 300 }, { x: 500, y: 230 }
+];
+
+const tdRightPath = [
+  { x: 1030, y: 500 }, { x: 700, y: 500 },
+  { x: 500, y: 300 }, { x: 500, y: 230 }
+];
+
+function resetTowerDefenseGame() {
+  tdEnemies = [];
+  tdRound = 1;
+  tdEnemiesToSpawn = 0;
+  tdEnemiesSpawned = 0;
+  tdWaveActive = false;
+  tdLastSpawnTime = 0;
+  tdNextRoundTime = 0;
+  tdInitialized = true;
+  startTowerDefenseRound();
+}
+
+function startTowerDefenseRound() {
+  tdEnemiesToSpawn = 3 + tdRound * 2;
+  tdEnemiesSpawned = 0;
+  tdWaveActive = true;
+  tdLastSpawnTime = millis();
+  createPopup("Round " + tdRound + "!");
+}
+
+function getTowerDefenseOpenPaths() {
+  let paths = [tdBottomPath];
+  if (tdRound >= 2) paths.push(tdLeftPath);
+  if (tdRound >= 3) paths.push(tdRightPath);
+  return paths;
+}
+
+function spawnTowerDefenseEnemy() {
+  tdEnemies.push(new TDTowerEnemy(random(getTowerDefenseOpenPaths())));
+  tdEnemiesSpawned++;
+}
+
+function updateTowerDefenseWave() {
+  if (tdWaveActive) {
+    if (tdEnemiesSpawned < tdEnemiesToSpawn) {
+      if (millis() - tdLastSpawnTime >= tdSpawnDelay) {
+        spawnTowerDefenseEnemy();
+        tdLastSpawnTime = millis();
+      }
+    } else if (tdEnemies.length === 0) {
+      tdWaveActive = false;
+      tdNextRoundTime = millis();
+      createPopup("Round " + tdRound + " complete!");
+    }
+  } else if (millis() - tdNextRoundTime >= tdRoundDelay) {
+    tdRound++;
+    startTowerDefenseRound();
+  }
+}
+
+function updateTowerDefenseEnemies() {
+  for (let i = tdEnemies.length - 1; i >= 0; i--) {
+    let enemy = tdEnemies[i];
+    enemy.move();
+    enemy.display();
+    if (enemy.reachedYeti) {
+      tdEnemies.splice(i, 1);
+      createPopup("The Yeti was hit!");
+    }
+  }
+}
+
+function drawTowerDefensePaths() {
+  push();
+  stroke("#D9C29C");
+  strokeWeight(80);
+  noFill();
+  line(500, 700, 500, 300);
+  line(0, 500, 300, 500);
+  line(300, 500, 500, 300);
+  line(1000, 500, 700, 500);
+  line(700, 500, 500, 300);
+  pop();
+}
+
 function towerDefenseScreen() {
-
   background("#BCE9FF");
-
   drawTitle("PROTECT THE YETI!");
+  if (!tdInitialized) resetTowerDefenseGame();
 
+  fill("#A9A9A9");
+  stroke("#555555");
+  strokeWeight(5);
+  rect(400, 20, 200, 130, 30);
+  fill("#333333");
+  arc(500, 150, 110, 130, PI, TWO_PI);
+  drawTowerDefensePaths();
+  updateTowerDefenseWave();
+  updateTowerDefenseEnemies();
+  drawYeti(500, 190, 3);
 
   fill("black");
-
-  textAlign(CENTER, CENTER);
-
+  noStroke();
+  textAlign(RIGHT, TOP);
   textSize(25);
-
-
+  text("ROUND " + tdRound, 960, 30);
+  textSize(18);
   text(
-    "Tower defense game goes here",
-    width / 2,
-    350
+    "ENEMIES: " +
+      (tdEnemiesToSpawn - tdEnemiesSpawned + tdEnemies.length),
+    960,
+    65
   );
-
-
   drawBackButton();
 }
 
@@ -2138,6 +2289,7 @@ function mousePressed() {
       )
     ) {
 
+      resetTowerDefenseGame();
       screen = "towerDefense";
     }
 
