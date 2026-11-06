@@ -45,7 +45,6 @@ let gems = 500;
 // Cosmetics the player owns
 let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "Sunglasses", "Ice Crown" ];
 
-
 // Cosmetics currently equipped
 let equippedCosmetics = {
   hat: "none",
@@ -95,8 +94,13 @@ let cosmetics = [
     frameWidth: 32,
     frameHeight: 32,
     offsetX: 0,
-    offsetY: 0
+    offsetY: 0,
     
+    frameWidth: 32,
+    frameHeight: 32,
+
+    offsetX: 0,
+    offsetY: 0,
   },
 
 
@@ -208,6 +212,30 @@ let shapeSortClickSound;
 
 //game win yay sound effect
 let shapeSortYaySound;
+
+// ============================================================
+// TOWER DEFENSE
+// ============================================================
+
+let tdEnemies = [];
+let tdInitialized = false;
+
+// -------------------------
+// TOWER DEFENSE WAVES
+// -------------------------
+
+let tdRound = 1;
+
+let tdEnemiesToSpawn = 0;
+let tdEnemiesSpawned = 0;
+
+let tdLastSpawnTime = 0;
+let tdSpawnDelay = 1200;
+
+let tdWaveActive = false;
+
+let tdNextRoundTime = 0;
+let tdRoundDelay = 2000;
 
 // ============================================================
 // SHAPE SORT
@@ -340,6 +368,7 @@ function preload() {
     "assets/cosmetics/red_beanie.png"
   );
 
+  // Load the Blue Scarf image
   blueScarfImage = loadImage(
     "assets/cosmetics/blue_scarf.png"
   );
@@ -365,20 +394,25 @@ function preload() {
     "assets/cosmetics/golden_crown.png"
   );
 
+  // Load the Ice Crown image
   iceCrownImage = loadImage(
     "assets/cosmetics/ice_crown.png"
   );
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin
 
 // connect images to cosmetics
 // connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
-//cosmetics[1].sprite = blueScarfImage;
-//cosmetics[2].sprite = sunglassesImage;
-//cosmetics[3].sprite = vikingHelmetImage;
-//cosmetics[4].sprite = wizardHatImage;
+cosmetics[1].sprite = blueScarfImage;
+cosmetics[2].sprite = sunglassesImage;
+cosmetics[3].sprite = vikingHelmetImage;
+cosmetics[4].sprite = wizardHatImage;
 cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
-//cosmetics[7].sprite = iceCrownImage;
+cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
 
 
@@ -978,7 +1012,7 @@ function getCosmeticByName(name) {
 }
 
 
-function drawEquippedCosmetic(name, x, y) {
+function drawEquippedCosmetic(name, x, y, spriteScale) {
 
   if (name === "none") {
     return;
@@ -993,16 +1027,21 @@ function drawEquippedCosmetic(name, x, y) {
     return;
   }
 
+  // ========================================
+  // COSMETIC FRAME INFORMATION
+  // ========================================
+
   let frameWidth = cosmetic.frameWidth;
   let frameHeight = cosmetic.frameHeight;
-  let scale = 8;
+
+  // ========================================
+  // ANIMATION FRAME
+  // ========================================
+
   let sx = 0;
   let sy = currentYetiFrame * frameHeight;
-  let renderWidth = frameWidth * scale;
-  let renderHeight = frameHeight * scale;
-  let drawX = x + cosmetic.offsetX;
-  let drawY = y + cosmetic.offsetY;
 
+<<<<<<< HEAD
   imageMode(CENTER);
   image(
     cosmetic.sprite,
@@ -1012,23 +1051,57 @@ function drawEquippedCosmetic(name, x, y) {
     renderHeight,
     sx,
     sy,
+=======
+  // ========================================
+  // SIZE ON SCREEN
+  // ========================================
+
+  let renderWidth = frameWidth * spriteScale;
+  let renderHeight = frameHeight * spriteScale;
+
+  // ========================================
+  // POSITION
+  // ========================================
+
+  // Scale offsets relative to the original scale of 8
+  let drawX =
+    x + (cosmetic.offsetX / 8) * spriteScale;
+
+  let drawY =
+    y + (cosmetic.offsetY / 8) * spriteScale;
+
+  // ========================================
+  // DRAW COSMETIC
+  // ========================================
+
+  imageMode(CENTER);
+
+  image(
+    cosmetic.sprite,
+
+    drawX,
+    drawY,
+
+    renderWidth,
+    renderHeight,
+
+    sx,
+    sy,
+
+>>>>>>> origin
     frameWidth,
     frameHeight
   );
 }
-
 // ============================================================
 // DRAW YETI
 // ============================================================
 
-function drawYeti(x, y) {
+function drawYeti(x, y, spriteScale = 8) {
 
   // Size of ONE animation frame
   let spriteWidth = 32;
   let spriteHeight = 32;
-
-  // 32 pixels × 8 = 256 pixels on screen
-  let spriteScale = 8;
 
   let renderWidth = spriteWidth * spriteScale;
   let renderHeight = spriteHeight * spriteScale;
@@ -1098,25 +1171,29 @@ function drawYeti(x, y) {
 drawEquippedCosmetic(
   equippedCosmetics.body,
   x,
-  y
+  y,
+  spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.neck,
   x,
-  y
+  y,
+  spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.face,
   x,
-  y
+  y,
+  spriteScale
 );
 
 drawEquippedCosmetic(
   equippedCosmetics.hat,
   x,
-  y
+  y,
+  spriteScale
 );
 
 }
@@ -1666,28 +1743,579 @@ function buildingScreen() {
 // TOWER DEFENSE GAME
 // ============================================================
 
+class TDTowerEnemy {
+
+  constructor(path) {
+
+    this.path = path;
+
+    // Start at first point on path
+    this.pathPoint = 0;
+
+    this.x = path[0].x;
+    this.y = path[0].y;
+
+    // Movement speed
+    this.speed = 2;
+
+    // Temporary enemy size
+    this.size = 40;
+
+    // Has enemy reached the Yeti?
+    this.reachedYeti = false;
+  }
+
+
+  // ========================================
+  // MOVE ENEMY
+  // ========================================
+
+  move() {
+
+    // Get the next point enemy is moving toward
+    let target = this.path[this.pathPoint + 1];
+
+
+    // No more points = reached Yeti
+    if (target === undefined) {
+
+      this.reachedYeti = true;
+
+      return;
+    }
+
+
+    // Direction toward next point
+    let dx = target.x - this.x;
+    let dy = target.y - this.y;
+
+
+    // Distance to next point
+    let distance = dist(
+      this.x,
+      this.y,
+      target.x,
+      target.y
+    );
+
+
+    // If enemy reached this path point
+    if (distance < this.speed) {
+
+      this.x = target.x;
+      this.y = target.y;
+
+      this.pathPoint++;
+    }
+
+    else {
+
+      // Normalize direction
+      this.x += (dx / distance) * this.speed;
+      this.y += (dy / distance) * this.speed;
+    }
+  }
+
+
+  // ========================================
+  // DRAW ENEMY
+  // ========================================
+
+  display() {
+
+    push();
+
+    // Temporary enemy
+    fill("#E63946");
+
+    stroke("white");
+    strokeWeight(3);
+
+    rectMode(CENTER);
+
+    rect(
+      this.x,
+      this.y,
+      this.size,
+      this.size,
+      8
+    );
+
+
+    // Temporary face
+    fill("white");
+    noStroke();
+
+    circle(
+      this.x - 8,
+      this.y - 5,
+      6
+    );
+
+    circle(
+      this.x + 8,
+      this.y - 5,
+      6
+    );
+
+    pop();
+  }
+}
+
+// ============================================================
+// TOWER DEFENSE PATHS
+// ============================================================
+
+
+// -------------------------
+// BOTTOM PATH
+// -------------------------
+
+const tdBottomPath = [
+
+  {
+    x: 500,
+    y: 720
+  },
+
+  {
+    x: 500,
+    y: 500
+  },
+
+  {
+    x: 500,
+    y: 300
+  },
+
+  {
+    x: 500,
+    y: 230
+  }
+
+];
+
+
+// -------------------------
+// LEFT PATH
+// -------------------------
+
+const tdLeftPath = [
+
+  {
+    x: -30,
+    y: 500
+  },
+
+  {
+    x: 300,
+    y: 500
+  },
+
+  {
+    x: 500,
+    y: 300
+  },
+
+  {
+    x: 500,
+    y: 230
+  }
+
+];
+
+
+// -------------------------
+// RIGHT PATH
+// -------------------------
+
+const tdRightPath = [
+
+  {
+    x: 1030,
+    y: 500
+  },
+
+  {
+    x: 700,
+    y: 500
+  },
+
+  {
+    x: 500,
+    y: 300
+  },
+
+  {
+    x: 500,
+    y: 230
+  }
+
+];
+
+function resetTowerDefenseGame() {
+
+  tdEnemies = [];
+
+  tdRound = 1;
+
+  tdEnemiesToSpawn = 0;
+  tdEnemiesSpawned = 0;
+
+  tdWaveActive = false;
+
+  tdLastSpawnTime = 0;
+  tdNextRoundTime = 0;
+
+  tdInitialized = true;
+
+
+  // Start first round
+  startTowerDefenseRound();
+}
+
+function startTowerDefenseRound() {
+
+  // Number of enemies increases each round
+  tdEnemiesToSpawn =
+    3 + tdRound * 2;
+
+
+  tdEnemiesSpawned = 0;
+
+  tdWaveActive = true;
+
+  tdLastSpawnTime = millis();
+
+
+  createPopup(
+    "Round " + tdRound + "!"
+  );
+}
+
+function getTowerDefenseOpenPaths() {
+
+  let paths = [];
+
+
+  // Bottom is always open
+  paths.push(tdBottomPath);
+
+
+  // Left opens Round 2
+  if (tdRound >= 2) {
+
+    paths.push(tdLeftPath);
+  }
+
+
+  // Right opens Round 3
+  if (tdRound >= 3) {
+
+    paths.push(tdRightPath);
+  }
+
+
+  return paths;
+}
+
+function spawnTowerDefenseEnemy() {
+
+  let openPaths =
+    getTowerDefenseOpenPaths();
+
+
+  // Pick a random currently open lane
+  let chosenPath =
+    random(openPaths);
+
+
+  // Create enemy
+  tdEnemies.push(
+    new TDTowerEnemy(chosenPath)
+  );
+
+
+  tdEnemiesSpawned++;
+}
+
+function updateTowerDefenseWave() {
+
+
+  // ========================================
+  // CURRENT WAVE
+  // ========================================
+
+  if (tdWaveActive) {
+
+
+    // Are there still enemies that need spawning?
+    if (
+      tdEnemiesSpawned <
+      tdEnemiesToSpawn
+    ) {
+
+
+      // Has enough time passed?
+      if (
+        millis() - tdLastSpawnTime
+        >= tdSpawnDelay
+      ) {
+
+        spawnTowerDefenseEnemy();
+
+        tdLastSpawnTime =
+          millis();
+      }
+    }
+
+
+    // ========================================
+    // CHECK IF ROUND IS OVER
+    // ========================================
+
+    else if (
+      tdEnemies.length === 0
+    ) {
+
+      tdWaveActive = false;
+
+      tdNextRoundTime =
+        millis();
+
+      createPopup(
+        "Round " +
+        tdRound +
+        " complete!"
+      );
+    }
+  }
+
+
+  // ========================================
+  // WAITING FOR NEXT ROUND
+  // ========================================
+
+  else {
+
+    if (
+      millis() - tdNextRoundTime
+      >= tdRoundDelay
+    ) {
+
+      tdRound++;
+
+      startTowerDefenseRound();
+    }
+  }
+}
+
 function towerDefenseScreen() {
 
   background("#BCE9FF");
 
-  drawTitle("PROTECT THE YETI!");
 
+  // ========================================
+  // CAVE / YETI HOME
+  // ========================================
 
-  fill("black");
+  fill("#A9A9A9");
+  stroke("#555555");
+  strokeWeight(5);
 
-  textAlign(CENTER, CENTER);
-
-  textSize(25);
-
-
-  text(
-    "Tower defense game goes here",
-    width / 2,
-    350
+  rect(
+    400,
+    20,
+    200,
+    130,
+    30
   );
 
 
+  // Cave entrance
+  fill("#333333");
+
+  arc(
+    500,
+    150,
+    110,
+    130,
+    PI,
+    TWO_PI
+  );
+
+
+  // ========================================
+  // PATHS
+  // ========================================
+
+  drawTowerDefensePaths();
+
+
+  // ========================================
+  // WAVE SYSTEM
+  // ========================================
+
+  updateTowerDefenseWave();
+
+
+  // ========================================
+  // ENEMIES
+  // ========================================
+
+  updateTowerDefenseEnemies();
+
+
+  // ========================================
+  // YETI
+  // ========================================
+
+  drawYeti(
+    500,
+    190,
+    3
+  );
+
+
+  // ========================================
+  // ROUND DISPLAY
+  // ========================================
+
+  fill("black");
+  noStroke();
+
+  textAlign(RIGHT, TOP);
+  textSize(25);
+
+  text(
+    "ROUND " + tdRound,
+    960,
+    30
+  );
+
+
+  // ========================================
+  // ENEMIES REMAINING
+  // ========================================
+
+  textSize(18);
+
+  let enemiesRemaining =
+    tdEnemiesToSpawn -
+    tdEnemiesSpawned +
+    tdEnemies.length;
+
+  text(
+    "ENEMIES: " + enemiesRemaining,
+    960,
+    65
+  );
+
+
+  // ========================================
+  // BACK BUTTON
+  // ========================================
+
   drawBackButton();
+}
+
+function updateTowerDefenseEnemies() {
+
+  // Go backwards because enemies may be removed
+  for (let i = tdEnemies.length - 1; i >= 0; i--) {
+
+    let enemy = tdEnemies[i];
+
+    enemy.move();
+
+    enemy.display();
+
+
+    // Enemy reached Yeti
+    if (enemy.reachedYeti) {
+
+      tdEnemies.splice(i, 1);
+
+      createPopup("The Yeti was hit!");
+    }
+  }
+}
+
+function drawTowerDefensePaths() {
+
+  // ========================================
+  // PATH SETTINGS
+  // ========================================
+
+  stroke("#D9C29C");
+  strokeWeight(80);
+
+  noFill();
+
+
+  // ========================================
+  // BOTTOM PATH
+  // ========================================
+
+  line(
+    500,
+    700,
+    500,
+    300
+  );
+
+
+  // ========================================
+  // LEFT PATH
+  // ========================================
+
+  line(
+    0,
+    500,
+    300,
+    500
+  );
+
+  line(
+    300,
+    500,
+    500,
+    300
+  );
+
+
+  // ========================================
+  // RIGHT PATH
+  // ========================================
+
+  line(
+    1000,
+    500,
+    700,
+    500
+  );
+
+  line(
+    700,
+    500,
+    500,
+    300
+  );
+
+
+  // ========================================
+  // FINAL PATH TO YETI
+  // ========================================
+
+  line(
+    500,
+    300,
+    500,
+    230
+  );
+
+
+  noStroke();
 }
 
 
@@ -2137,6 +2765,8 @@ function mousePressed() {
         70
       )
     ) {
+
+      resetTowerDefenseGame();
 
       screen = "towerDefense";
     }
