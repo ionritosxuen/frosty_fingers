@@ -35,6 +35,25 @@ let popupStartTime = 0;
 let popupDuration = 2000;
 let showPopup = false;
 
+//coords of shapes in shape sort game
+const shapeSortSpawnPositions = [
+  { x: 453, y: 122 },
+  { x: 542, y: 101 },
+  { x: 906, y: 150 },
+  { x: 897, y: 228 },
+  { x: 356, y: 392 },
+  { x: 498, y: 410 },
+  { x: 651, y: 349 },
+  { x: 745, y: 417 },
+  { x: 638, y: 488 },
+  { x: 446, y: 461 },
+  { x: 571, y: 241 },
+  { x: 903, y: 359 },
+  { x: 90,  y: 395 },
+  { x: 259, y: 409 },
+  { x: 437, y: 344 }
+];
+
 // -------------------------
 // PLAYER DATA
 // -------------------------
@@ -228,6 +247,9 @@ let tdRoundDelay = 2000;
 // SHAPE SORT
 // ============================================================
 
+//background image
+let shapeSortBackground;
+
 let shapeSortShapes = [];
 let shapeSortDragging = null;
 let shapeSortWarningBox = null;
@@ -384,6 +406,11 @@ function preload() {
     "assets/cosmetics/ice_crown.png"
   );
 
+  // Load the Shape Sort background image
+  shapeSortBackground = loadImage(
+    "assets/yeti/sortgame.jpg"
+  );
+
 // connect images to cosmetics
 // connect images to cosmetics
 cosmetics[0].sprite = redBeanieImage;
@@ -395,8 +422,6 @@ cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
 cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
-
-
 
 }
 
@@ -1238,6 +1263,12 @@ function positionSliderAtCanvasCoordinate(slider, canvasX, canvasY, canvasWidth)
   slider.position(pageX, pageY);
 }
 
+//debug function: give coordinates when mouse click
+
+function printMouseCoordinates() {
+  console.log("Mouse X:", mouseX, "Mouse Y:", mouseY);
+}
+
 
 // ============================================================
 // SHAPE SORT GAME
@@ -1245,14 +1276,23 @@ function positionSliderAtCanvasCoordinate(slider, canvasX, canvasY, canvasWidth)
 
 function shapeSortScreen() {
 
-  background("#BCE9FF");
+  // Draw Shape Sort background
+  if (shapeSortBackground) {
+    push();
+    imageMode(CORNER);
+    image(shapeSortBackground, 0, 0, width, height);
+    pop();
+  } else {
+    background("#BCE9FF");
+  }
 
-  drawTitle("SHAPE SORT");
+  drawYeti(254, 329, 4);
+  //drawTitle("SHAPE SORT");
 
-  drawShapeSortBoxes();
+  //drawShapeSortBoxes();
   drawShapeSortShapes();
-  drawShapeSortWarning();
-  drawShapeSortConfetti();
+ // drawShapeSortWarning();
+  //drawShapeSortConfetti();
 
   if (shapeSortCompleted) {
     drawShapeSortCompletion();
@@ -1277,55 +1317,41 @@ function resetShapeSortGame() {
     { type: "triangle", colorType: "green", color: "#2A9D55" }
   ];
 
+  // Start at the first position
+  let positionIndex = 0;
+
   for (let shapeType of shapeTypes) {
+
     for (let i = 0; i < 5; i++) {
-      let position = findShapeSortSpawnPosition();
+
+      // Get the next predetermined position
+      let position = shapeSortSpawnPositions[positionIndex];
 
       shapeSortShapes.push({
         type: shapeType.type,
         colorType: shapeType.colorType,
         color: shapeType.color,
+
         x: position.x,
         y: position.y,
+
         homeX: position.x,
         homeY: position.y,
+
         dragStartX: position.x,
         dragStartY: position.y,
+
         sorted: false
       });
+
+      // Move to the next position
+      positionIndex++;
     }
   }
 
   shapeSortInitialized = true;
 }
 
-function findShapeSortSpawnPosition() {
-
-  for (let attempt = 0; attempt < 100; attempt++) {
-    let position = {
-      x: random(170, 830),
-      y: random(145, 430)
-    };
-
-    let tooClose = false;
-
-    for (let shape of shapeSortShapes) {
-      if (dist(position.x, position.y, shape.x, shape.y) < 70) {
-        tooClose = true;
-        break;
-      }
-    }
-
-    if (!tooClose) {
-      return position;
-    }
-  }
-
-  return {
-    x: random(170, 830),
-    y: random(145, 430)
-  };
-}
 
 function drawShapeSortBoxes() {
 
@@ -1395,8 +1421,7 @@ function shapeSortYaySFX() {
 }
 
 function shapeSortMousePressed() {
-
-
+  printMouseCoordinates();
 
   if (shapeSortCompleted) {
     if (insideButton(350, 600, 300, 55)) {
