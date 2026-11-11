@@ -3094,15 +3094,15 @@ if (!tdPaused) {
   );
 }
 
-drawIceAgeEffect();
-
-drawTowerDefensePauseOverlay();
+  drawIceAgeEffect();
 
   // ========================================
   // BACK BUTTON
   // ========================================
 
   drawBackButton();
+
+  drawTowerDefensePauseOverlay()
 }
 
 function activateIceAge() {
