@@ -200,6 +200,12 @@ let cosmetics = [
   }
 ];
 
+// ============================================================
+// Shop and Icebox Variables
+// ============================================================
+
+let shopBackground;
+let shopStand;
 
 // -------------------------
 // ICEBOX OPENING
@@ -269,7 +275,7 @@ let shapeSortRewardGiven = false;
 let shapeSortInitialized = false;
 
 let shapeSortConfettiStartTime =0;
-let shapeSortConfettiDuration = 4000;
+let shapeSortConfettiDuration = 5000;
 
 
 let confettiColor = [
@@ -383,6 +389,14 @@ function preload() {
 
   musicTrack = loadSound(
    "assets/audio/background_music.mp3"
+  );
+
+  shopBackground = loadImage(
+    "assets/yeti/shopBackground.png"
+  );
+
+  shopStand = loadImage(
+    "assets/item/shopStand.png"
   );
 
   shapeSortClickSound = loadSound(
@@ -631,7 +645,17 @@ function gamesScreen() {
 
 function shopScreen() {
 
-  background("#BCE9FF");
+  // Draw Shape Sort background
+  if (shopBackground) {
+    push();
+    imageMode(CORNER);
+    image(shopBackground, 0, 0, width, height);
+    image(shopStand, 0, 0, width, height);
+    imagemode(CENTER);
+    pop();
+  } else {
+    background("#BCE9FF");
+  }
 
   drawTitle("SHOP");
 
@@ -646,71 +670,71 @@ function shopScreen() {
 
   textSize(25);
 
-  text(
-    "GEMS: " + gems,
-    950,
-    60
-  );
+  // text(
+  //   "GEMS: " + gems,
+  //   950,
+  //   60
+  // );
 
 
-  // -------------------------
-  // ICEBOXES
-  // -------------------------
+  // // -------------------------
+  // // ICEBOXES
+  // // -------------------------
 
-  drawButton(
-    "NORMAL ICEBOX - 50 GEMS",
-    300,
-    170,
-    400,
-    70
-  );
-
-
-  drawButton(
-    "EPIC ICEBOX - 200 GEMS",
-    300,
-    270,
-    400,
-    70
-  );
+  // drawButton(
+  //   "NORMAL ICEBOX - 50 GEMS",
+  //   300,
+  //   170,
+  //   400,
+  //   70
+  // );
 
 
-  drawButton(
-    "LEGENDARY ICEBOX - 500 GEMS",
-    300,
-    370,
-    400,
-    70
-  );
+  // drawButton(
+  //   "EPIC ICEBOX - 200 GEMS",
+  //   300,
+  //   270,
+  //   400,
+  //   70
+  // );
 
 
-  // -------------------------
-  // WATCH AD
-  // -------------------------
-
-  drawButton(
-    "WATCH AD - GET 5 GEMS",
-    300,
-    490,
-    400,
-    60
-  );
+  // drawButton(
+  //   "LEGENDARY ICEBOX - 500 GEMS",
+  //   300,
+  //   370,
+  //   400,
+  //   70
+  // );
 
 
-  // -------------------------
-  // CUSTOMIZE YETI
-  // -------------------------
+  // // -------------------------
+  // // WATCH AD
+  // // -------------------------
 
-  drawButton(
-    "CUSTOMIZE YETI",
-    750,
-    600,
-    210,
-    60
-  );
+  // drawButton(
+  //   "WATCH AD - GET 5 GEMS",
+  //   300,
+  //   490,
+  //   400,
+  //   60
+  // );
 
 
-  drawBackButton();
+  // // -------------------------
+  // // CUSTOMIZE YETI
+  // // -------------------------
+
+  // drawButton(
+  //   "CUSTOMIZE YETI",
+  //   750,
+  //   600,
+  //   210,
+  //   60
+  // );
+
+
+  // drawBackButton();
 }
 
 
