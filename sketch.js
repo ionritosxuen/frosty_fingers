@@ -29,6 +29,15 @@ let superheroCapeImage;
 let goldenCrownImage;
 let iceCrownImage;
 
+
+//box shape
+let redbox;
+let greenbox;
+let bluebox;
+let redConeImage;
+let greenTreeImage;
+let blueSnowballImage;
+
 // Popup message variables
 let popupMessage = "";
 let popupStartTime = 0;
@@ -200,6 +209,12 @@ let cosmetics = [
   }
 ];
 
+// ============================================================
+// Shop and Icebox Variables
+// ============================================================
+
+let shopBackground;
+let shopStand;
 
 // -------------------------
 // ICEBOX OPENING
@@ -405,6 +420,10 @@ let shapeSortCompleted = false;
 let shapeSortRewardGiven = false;
 let shapeSortInitialized = false;
 
+let shapeSortConfettiStartTime =0;
+let shapeSortConfettiDuration = 5000;
+
+
 let confettiColor = [
   "#FF595E",
   "#FFCA3A",
@@ -414,9 +433,9 @@ let confettiColor = [
 ];
 
 const shapeSortBoxes = [
-  { x: 100, y: 500, w: 260, h: 150, color: "#E63946", label: "RED" },
-  { x: 385, y: 500, w: 260, h: 150, color: "#1982C4", label: "BLUE" },
-  { x: 670, y: 500, w: 260, h: 150, color: "#2A9D55", label: "GREEN" }
+  { x: 113, y: 485, w: 260, h: 150, color: "#E63946", label: "RED" },
+  { x: 389, y: 485, w: 260, h: 150, color: "#1982C4", label: "BLUE" },
+  { x: 665, y: 485, w: 260, h: 150, color: "#2A9D55", label: "GREEN" }
 ];
 
 class Confetti {
@@ -490,9 +509,40 @@ function mouseReleased() {
 // ============================================================
 
 function preload() {
+  redbox = loadImage(
+    "assets/item/red_box.png"
+  );
+
+  greenbox = loadImage(
+    "assets/item/green_box.png"
+  );
+
+  bluebox = loadImage(
+    "assets/item/blue_box.png"
+  );
+
+  redConeImage = loadImage(
+    "assets/item/red_cone.png"
+  );
+
+  greenTreeImage = loadImage(
+    "assets/item/green_tree.png"
+  );
+
+  blueSnowballImage = loadImage(
+    "assets/item/blue_snowball.png"
+  );
 
   musicTrack = loadSound(
    "assets/audio/background_music.mp3"
+  );
+
+  shopBackground = loadImage(
+    "assets/yeti/shopBackground.png"
+  );
+
+  shopStand = loadImage(
+    "assets/item/shopStand.png"
   );
 
   shapeSortClickSound = loadSound(
@@ -511,6 +561,8 @@ function preload() {
   yetiSpriteSheet = loadImage(
     "assets/yeti/yeti_sheet.png"
   );
+
+
 
   // cosmetics
   // Load the Dragon Wings image
@@ -768,7 +820,17 @@ function gamesScreen() {
 
 function shopScreen() {
 
-  background("#BCE9FF");
+  // Draw Shape Sort background
+  if (shopBackground) {
+    push();
+    imageMode(CORNER);
+    image(shopBackground, 0, 0, width, height);
+    image(shopStand, 0, 0, width, height);
+    imagemode(CENTER);
+    pop();
+  } else {
+    background("#BCE9FF");
+  }
 
   drawTitle("SHOP");
 
@@ -783,71 +845,71 @@ function shopScreen() {
 
   textSize(25);
 
-  text(
-    "GEMS: " + gems,
-    950,
-    60
-  );
+  // text(
+  //   "GEMS: " + gems,
+  //   950,
+  //   60
+  // );
 
 
-  // -------------------------
-  // ICEBOXES
-  // -------------------------
+  // // -------------------------
+  // // ICEBOXES
+  // // -------------------------
 
-  drawButton(
-    "NORMAL ICEBOX - 50 GEMS",
-    300,
-    170,
-    400,
-    70
-  );
-
-
-  drawButton(
-    "EPIC ICEBOX - 200 GEMS",
-    300,
-    270,
-    400,
-    70
-  );
+  // drawButton(
+  //   "NORMAL ICEBOX - 50 GEMS",
+  //   300,
+  //   170,
+  //   400,
+  //   70
+  // );
 
 
-  drawButton(
-    "LEGENDARY ICEBOX - 500 GEMS",
-    300,
-    370,
-    400,
-    70
-  );
+  // drawButton(
+  //   "EPIC ICEBOX - 200 GEMS",
+  //   300,
+  //   270,
+  //   400,
+  //   70
+  // );
 
 
-  // -------------------------
-  // WATCH AD
-  // -------------------------
-
-  drawButton(
-    "WATCH AD - GET 5 GEMS",
-    300,
-    490,
-    400,
-    60
-  );
+  // drawButton(
+  //   "LEGENDARY ICEBOX - 500 GEMS",
+  //   300,
+  //   370,
+  //   400,
+  //   70
+  // );
 
 
-  // -------------------------
-  // CUSTOMIZE YETI
-  // -------------------------
+  // // -------------------------
+  // // WATCH AD
+  // // -------------------------
 
-  drawButton(
-    "CUSTOMIZE YETI",
-    750,
-    600,
-    210,
-    60
-  );
+  // drawButton(
+  //   "WATCH AD - GET 5 GEMS",
+  //   300,
+  //   490,
+  //   400,
+  //   60
+  // );
 
 
-  drawBackButton();
+  // // -------------------------
+  // // CUSTOMIZE YETI
+  // // -------------------------
+
+  // drawButton(
+  //   "CUSTOMIZE YETI",
+  //   750,
+  //   600,
+  //   210,
+  //   60
+  // );
+
+
+  // drawBackButton();
 }
 
 
@@ -1654,12 +1716,10 @@ function shapeSortScreen() {
   }
 
   drawYeti(254, 329, 4);
-  //drawTitle("SHAPE SORT");
-
-  //drawShapeSortBoxes();
+  drawShapeSortBoxes();
   drawShapeSortShapes();
- // drawShapeSortWarning();
-  //drawShapeSortConfetti();
+  drawShapeSortWarning();
+  drawShapeSortConfetti();
 
   if (shapeSortCompleted) {
     drawShapeSortCompletion();
@@ -1679,9 +1739,9 @@ function resetShapeSortGame() {
   shapeSortRewardGiven = false;
 
   let shapeTypes = [
-    { type: "circle", colorType: "red", color: "#E63946" },
-    { type: "square", colorType: "blue", color: "#1982C4" },
-    { type: "triangle", colorType: "green", color: "#2A9D55" }
+    { type: "cone", colorType: "red", color: "#E63946" },
+    { type: "snowball", colorType: "blue", color: "#1982C4" },
+    { type: "tree", colorType: "green", color: "#2A9D55" }
   ];
 
   // Start at the first position
@@ -1721,22 +1781,36 @@ function resetShapeSortGame() {
 
 
 function drawShapeSortBoxes() {
+  push();
+  imageMode(CENTER);
+  // Red box
+  image(
+    redbox,
+    243,
+    560,
+    300,
+    200
+  );
 
-  for (let box of shapeSortBoxes) {
-    push();
-    rectMode(CORNER);
-    noFill();
-    stroke(box.color);
-    strokeWeight(6);
-    rect(box.x, box.y, box.w, box.h, 25);
+  // Blue box
+  image(
+    bluebox,
+    519,
+    560,
+    300,
+    200
+  );
 
-    noStroke();
-    fill(box.color);
-    textAlign(CENTER, CENTER);
-    textSize(25);
-    text(box.label, box.x + box.w / 2, box.y - 22);
-    pop();
-  }
+  // Green box
+  image(
+    greenbox,
+    795,
+    560,
+    300,
+    200
+  );
+
+  pop();
 }
 
 function drawShapeSortShapes() {
@@ -1751,15 +1825,21 @@ function drawShapeSortShape(shape) {
   push();
   translate(shape.x, shape.y);
   noStroke();
-  fill(shape.color);
+  imageMode(CENTER);
 
-  if (shape.type === "circle") {
-    ellipse(0, 0, 40, 40);
-  } else if (shape.type === "square") {
-    rectMode(CENTER);
-    rect(0, 0, 40, 40, 4);
-  } else {
-    triangle(0, -20, -20, 22, 20, 22);
+  if (shape.type === "cone") {
+    image(redConeImage, 0, 0, 68, 68);
+  } else if (shape.type === "snowball") {
+    image(blueSnowballImage, 0, 0, 56, 56);
+  } else if (shape.type === "tree") {
+    image(greenTreeImage, 0, 0, 56, 56);
+  }
+
+  if (!shape.sorted) {
+    noFill();
+    stroke(255, map(sin(millis() / 180), -1, 1, 30, 220));
+    strokeWeight(1);
+    ellipse(0, 0, shape.type === "cone" ? 76 : 64, shape.type === "cone" ? 76 : 64);
   }
 
   if (shapeSortDragging === shape) {
@@ -1867,15 +1947,13 @@ function shapeSortMouseReleased() {
 
 function shapeSortShapeContains(shape, x, y) {
 
-  if (shape.type === "circle") {
-    return dist(x, y, shape.x, shape.y) < 34;
-  }
+  let hitRadius = shape.type === "cone" ? 36 : 30;
 
   return (
-    x > shape.x - 34 &&
-    x < shape.x + 34 &&
-    y > shape.y - 34 &&
-    y < shape.y + 34
+    x > shape.x - hitRadius &&
+    x < shape.x + hitRadius &&
+    y > shape.y - hitRadius &&
+    y < shape.y + hitRadius
   );
 }
 
@@ -1914,13 +1992,37 @@ function arrangeShapeSortShape(shape, box) {
   // Number already sorted determines the slot.
   let index = sortedShapes.length - 1;
 
-  let positions = [
-    { x: 55,  y: 45 },  // 1
-    { x: 115, y: 45 },  // 2
-    { x: 175, y: 45 },  // 3
-    { x: 85,  y: 95 },  // 4
-    { x: 145, y: 95 }   // 5
-  ];
+  let positions = shape.colorType === "blue"
+    ? [
+      { x: 51,  y: 75 },  // (440, 560)
+      { x: 123, y: 73 },  // (512, 558)
+      { x: 196, y: 75 },  // (585, 560)
+      { x: 91,  y: 50 },  // (480, 535)
+      { x: 159, y: 50 }   // (548, 535)
+    ]
+    : shape.colorType === "red"
+    ? [
+      { x: 78,  y: 70 },  // (191, 555)
+      { x: 117, y: 70 },  // (230, 555)
+      { x: 156, y: 70 },  // (269, 555)
+      { x: 97,  y: 40 },  // (210, 525)
+      { x: 137, y: 40 }   // (250, 525)
+    ]
+    : shape.colorType === "green"
+    ? [
+      { x: 80,  y: 60 },  // (750, 560)
+      { x: 125, y: 60 },  // (795, 560)
+      { x: 170, y: 60 },  // (840, 560)S
+      { x: 102, y: 45 },  // (772, 545)
+      { x: 148, y: 45 }   // (818, 545)
+    ]
+    : [
+      { x: 55,  y: 45 },  // 1
+      { x: 115, y: 45 },  // 2
+      { x: 175, y: 45 },  // 3
+      { x: 85,  y: 95 },   // 4
+      { x: 145, y: 95 }    // 5
+    ];
 
   console.log(
     "SORTING:",
@@ -1959,6 +2061,9 @@ function drawShapeSortWarning() {
 
 function createShapeSortConfetti(box) {
 
+  // Start the 2-second confetti timer
+  shapeSortConfettiStartTime = millis();
+
   for (let i = 0; i < 20; i++) {
     shapeSortConfetti.push(
       new Confetti(
@@ -1972,8 +2077,16 @@ function createShapeSortConfetti(box) {
 
 function drawShapeSortConfetti() {
 
+  // Stop confetti after the duration is over
+  if (millis() - shapeSortConfettiStartTime > shapeSortConfettiDuration) {
+    shapeSortConfetti = [];
+    return;
+  }
+
   for (let i = shapeSortConfetti.length - 1; i >= 0; i--) {
+
     let confetti = shapeSortConfetti[i];
+
     confetti.confettiDisplay();
 
     if (confetti.y > height + 80) {
@@ -4705,6 +4818,7 @@ function startMusic() {
     musicTrack.play();
   }
 }
+
 
 // ============================================================
 // MOUSE CLICKS / NAVIGATION
