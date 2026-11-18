@@ -53,6 +53,15 @@ const shapeSortSpawnPositions = [
   { x: 259, y: 409 },
   { x: 437, y: 344 }
 ];
+// ============================================================
+// WEBCAM / HAND TRACKING
+// ============================================================
+
+let webcam = null;
+
+let webcamEnabled = false;
+
+let webcamReady = false;
 
 // -------------------------
 // PLAYER DATA
@@ -236,6 +245,18 @@ let tdEnemies = [];
 let tdInitialized = false;
 let tdPaused = false;
 let tdPauseStartTime = 0;
+
+// ============================================================
+// PLAYER INPUT
+// ============================================================
+
+// Current targeting position
+let playerPointerX = 0;
+let playerPointerY = 0;
+
+// For now we use the mouse.
+// Later this will become "hand".
+let playerInputMode = "mouse";
 
 // -------------------------
 // ENDLESS MODE
@@ -591,6 +612,8 @@ function setup() {
 
 function draw() {
 
+  updatePlayerInput();
+
   updateSettingsSlidersVisibility();
 
   if (screen === "title") {
@@ -632,6 +655,33 @@ function draw() {
   drawPopup();
 }
 
+function updatePlayerInput() {
+
+  // ========================================
+  // MOUSE INPUT
+  // ========================================
+
+  if (playerInputMode === "mouse") {
+
+    playerPointerX = mouseX;
+    playerPointerY = mouseY;
+  }
+
+
+  // ========================================
+  // HAND TRACKING
+  // ========================================
+
+  else if (playerInputMode === "hand") {
+
+    // MediaPipe will eventually update:
+    //
+    // playerPointerX
+    // playerPointerY
+    //
+    // Nothing needed here yet.
+  }
+}
 
 // ============================================================
 // TITLE SCREEN
@@ -1320,11 +1370,137 @@ function settingsScreen() {
     320
   );
 
-  text(
-    "Webcam",
-    300,
-    390
+  // ========================================
+// WEBCAM / HAND TRACKING
+// ========================================
+
+text(
+  "Webcam",
+  300,
+  390
+);
+
+
+// Camera on/off button
+if (!webcamEnabled) {
+
+  drawButton(
+    "ENABLE CAMERA",
+    550,
+    360,
+    240,
+    55
   );
+
+}
+
+else {
+
+  drawButton(
+    "TURN OFF CAMERA",
+    550,
+    360,
+    240,
+    55
+  );
+}
+
+
+// ========================================
+// CAMERA STATUS
+// ========================================
+
+textAlign(CENTER, CENTER);
+textSize(16);
+
+
+if (!webcamEnabled) {
+
+  fill("#555555");
+
+  text(
+    "Camera is off",
+    width / 2,
+    450
+  );
+
+}
+
+else if (!webcamReady) {
+
+  fill("#555555");
+
+  text(
+    "Waiting for camera...",
+    width / 2,
+    450
+  );
+
+}
+
+else {
+
+  fill("#2A9D55");
+
+  text(
+    "Camera connected",
+    width / 2,
+    450
+  );
+}
+
+
+// ========================================
+// CAMERA PREVIEW
+// ========================================
+
+if (
+  webcamEnabled &&
+  webcamReady
+) {
+
+  // Draw mirrored webcam
+  push();
+
+  imageMode(CENTER);
+
+  translate(
+    width / 2,
+    560
+  );
+
+  scale(-1, 1);
+
+  image(
+    webcam,
+    0,
+    0,
+    240,
+    135
+  );
+
+  pop();
+
+
+  // Border around preview
+  push();
+
+  noFill();
+
+  stroke("#17324D");
+  strokeWeight(4);
+
+  rectMode(CENTER);
+
+  rect(
+    width / 2,
+    560,
+    240,
+    135
+  );
+
+  pop();
+}
 
 
   drawBackButton();
@@ -1394,6 +1570,72 @@ function printMouseCoordinates() {
   console.log("Mouse X:", mouseX, "Mouse Y:", mouseY);
 }
 
+// ============================================================
+// WEBCAM
+// ============================================================
+
+function enableWebcam() {
+
+  // Don't create another camera if one already exists
+  if (webcamEnabled) {
+    return;
+  }
+
+
+  webcam = createCapture(
+    VIDEO,
+
+    function () {
+
+      webcamReady = true;
+
+      createPopup(
+        "Camera connected!"
+      );
+    }
+  );
+
+
+  // We don't want p5 to create a second visible
+  // HTML video underneath the game
+  webcam.hide();
+
+
+  webcamEnabled = true;
+}
+
+function disableWebcam() {
+
+  if (webcam !== null) {
+
+    // Stop actual camera stream
+    let tracks =
+      webcam.elt.srcObject.getTracks();
+
+
+    for (let track of tracks) {
+
+      track.stop();
+    }
+
+
+    webcam.remove();
+
+    webcam = null;
+  }
+
+
+  webcamEnabled = false;
+
+  webcamReady = false;
+
+  playerInputMode = "mouse";
+
+
+  createPopup(
+    "Camera turned off"
+  );
+}
 
 // ============================================================
 // SHAPE SORT GAME
@@ -2847,15 +3089,15 @@ function towerDefenseScreen() {
   drawTowerDefenseGameOver();
 
   return;
-}
+  }
 
 
-if (tdVictory) {
+  if (tdVictory) {
 
   drawTowerDefenseVictory();
 
   return;
-}
+  }
 
   // ========================================
   // CAVE / YETI HOME
@@ -2895,19 +3137,19 @@ if (tdVictory) {
   drawTowerDefensePaths();
 
 
-if (!tdPaused) {
+  if (!tdPaused) {
 
   updateTowerDefenseWave();
 
   updateTowerDefenseEnemies();
 
-}
+  }
 
-else {
+  else {
 
   // Still draw enemies while paused
   drawTowerDefenseEnemiesPaused();
-}
+  }
 
 
   // ========================================
@@ -2961,13 +3203,14 @@ else {
     960,
     65
   );
-    // ========================================
-// TEMPORARY ATTACK CONTROLS
-// ========================================
 
-push();
+  // ========================================
+  // TEMPORARY ATTACK CONTROLS
+  // ========================================
 
-fill("black");
+  push();
+
+  fill("black");
 noStroke();
 
 textAlign(LEFT, BOTTOM);
@@ -2992,7 +3235,7 @@ drawTowerDefenseYetiHealth();
 // PAUSE / PLAY BUTTON
 // ========================================
 
-if (tdPaused) {
+  if (tdPaused) {
 
   drawButton(
     "PLAY",
@@ -3002,9 +3245,9 @@ if (tdPaused) {
     55
   );
 
-}
+  }
 
-if (!tdPaused) {
+  if (!tdPaused) {
 
   drawButton(
     "PAUSE",
@@ -3013,7 +3256,7 @@ if (!tdPaused) {
     130,
     55
   );
-}
+  }
 
   drawIceAgeEffect();
 
@@ -3023,7 +3266,98 @@ if (!tdPaused) {
 
   drawBackButton();
 
+  drawPlayerPointer();
+
   drawTowerDefensePauseOverlay()
+}
+
+function drawPlayerPointer() {
+
+  // Don't show our custom pointer
+  // while we're testing with mouse
+  if (playerInputMode === "mouse") {
+    return;
+  }
+
+
+  push();
+
+
+  // Outer pixel targeting box
+  noFill();
+
+  stroke("white");
+  strokeWeight(4);
+
+  rectMode(CENTER);
+
+  rect(
+    playerPointerX,
+    playerPointerY,
+    30,
+    30
+  );
+
+
+  // Center point
+  fill("#3BA9FF");
+
+  noStroke();
+
+  rect(
+    playerPointerX - 3,
+    playerPointerY - 3,
+    6,
+    6
+  );
+
+
+  pop();
+}
+
+// ============================================================
+// PLAYER ATTACK INPUTS
+// ============================================================
+
+function useIndexAttack() {
+
+  towerDefenseAttack(
+    "index",
+    "ICE SWORD"
+  );
+}
+
+
+function useMiddleAttack() {
+
+  towerDefenseAttack(
+    "middle",
+    "ICE SPIKE"
+  );
+}
+
+
+function useRingAttack() {
+
+  towerDefenseAttack(
+    "ring",
+    "BLUE LIGHTNING"
+  );
+}
+
+
+function usePinkyAttack() {
+
+  towerDefenseAttack(
+    "pinky",
+    "ICE TORNADO"
+  );
+}
+
+
+function useIceAge() {
+
+  activateIceAge();
 }
 
 function activateIceAge() {
@@ -3089,18 +3423,18 @@ let closestDistance = Infinity;
 
 for (let enemy of tdEnemies) {
 
-  let distanceFromMouse =
+  let distanceFromPointer =
     dist(
-      mouseX,
-      mouseY,
+      playerPointerX,
+      playerPointerY,
       enemy.x,
       enemy.y
     );
 
 
-  // Mouse must actually be over enemy
+  // Pointer must actually be over enemy
   if (
-    distanceFromMouse <
+    distanceFromPointer <
     enemy.size / 2 + 10
   ) {
 
@@ -3108,12 +3442,12 @@ for (let enemy of tdEnemies) {
     // Pick whichever enemy center
     // is closest to the cursor
     if (
-      distanceFromMouse <
+      distanceFromPointer <
       closestDistance
     ) {
 
       closestDistance =
-        distanceFromMouse;
+        distanceFromPointer;
 
       tdTargetEnemy =
         enemy;
@@ -3265,30 +3599,30 @@ function drawTowerDefenseEnemiesPaused() {
 
   for (let enemy of tdEnemies) {
 
-    let distanceFromMouse =
+    let distanceFromPointer =
       dist(
-        mouseX,
-        mouseY,
+        playerPointerX,
+        playerPointerY,
         enemy.x,
         enemy.y
       );
 
 
-    // Mouse must be close enough to enemy
+    // Pointer must be close enough to enemy
     if (
-      distanceFromMouse <
+      distanceFromPointer <
       enemy.size / 2 + 10
     ) {
 
       // If this enemy is closer than the
       // current targeted enemy, target it
       if (
-        distanceFromMouse <
+        distanceFromPointer <
         closestDistance
       ) {
 
         closestDistance =
-          distanceFromMouse;
+          distanceFromPointer;
 
         tdTargetEnemy =
           enemy;
@@ -3453,56 +3787,43 @@ drawButton(
 
 function keyPressed() {
 
-  // Only use combat controls
-  // while playing Tower Defense
   if (screen !== "towerDefense") {
     return;
   }
 
 
-  // INDEX
+  // Index
   if (key === "1") {
 
-    towerDefenseAttack(
-      "index",
-      "ICE SWORD"
-    );
+    useIndexAttack();
   }
 
 
-  // MIDDLE
+  // Middle
   else if (key === "2") {
 
-    towerDefenseAttack(
-      "middle",
-      "ICE SPIKE"
-    );
+    useMiddleAttack();
   }
 
 
-  // RING
+  // Ring
   else if (key === "3") {
 
-    towerDefenseAttack(
-      "ring",
-      "BLUE LIGHTNING"
-    );
+    useRingAttack();
   }
 
 
-  // PINKY
+  // Pinky
   else if (key === "4") {
 
-    towerDefenseAttack(
-      "pinky",
-      "ICE TORNADO"
-    );
+    usePinkyAttack();
   }
 
 
+  // Ice Age
   else if (key === "5") {
 
-    activateIceAge();
+    useIceAge();
   }
 }
 
@@ -3990,36 +4311,6 @@ function drawTowerDefensePaths() {
   pop();
 }
 
-function towerDefenseScreen() {
-  background("#BCE9FF");
-  drawTitle("PROTECT THE YETI!");
-  if (!tdInitialized) resetTowerDefenseGame();
-
-  fill("#A9A9A9");
-  stroke("#555555");
-  strokeWeight(5);
-  rect(400, 20, 200, 130, 30);
-  fill("#333333");
-  arc(500, 150, 110, 130, PI, TWO_PI);
-  drawTowerDefensePaths();
-  updateTowerDefenseWave();
-  updateTowerDefenseEnemies();
-  drawYeti(500, 190, 3);
-
-  fill("black");
-  noStroke();
-  textAlign(RIGHT, TOP);
-  textSize(25);
-  text("ROUND " + tdRound, 960, 30);
-  textSize(18);
-  text(
-    "ENEMIES: " +
-      (tdEnemiesToSpawn - tdEnemiesSpawned + tdEnemies.length),
-    960,
-    65
-  );
-  drawBackButton();
-}
 
 
 // ============================================================
@@ -4415,7 +4706,6 @@ function startMusic() {
   }
 }
 
-a
 // ============================================================
 // MOUSE CLICKS / NAVIGATION
 // ============================================================
@@ -5064,6 +5354,35 @@ if (
   // ==========================================================
 
   else if (screen === "settings") {
+
+    // ========================================
+// WEBCAM BUTTON
+// ========================================
+
+if (
+  insideButton(
+    550,
+    360,
+    240,
+    55
+  )
+) {
+
+  if (!webcamEnabled) {
+
+    enableWebcam();
+
+  }
+
+  else {
+
+    disableWebcam();
+
+  }
+
+
+  return;
+}
 
 
     if (
