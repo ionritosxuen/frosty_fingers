@@ -72,6 +72,27 @@ let webcamEnabled = false;
 
 let webcamReady = false;
 
+
+// MediaPipe
+let handLandmarker = null;
+
+let handTrackingReady = false;
+
+let handLandmarks = [];
+
+let lastVideoTime = -1;
+
+let handTrackingBusy = false;
+
+// -------------------------
+// PINCH DETECTION
+// -------------------------
+
+let indexPinching = false;
+
+// How close thumb + index need to be
+let pinchThreshold = 0.055;
+
 // -------------------------
 // PLAYER DATA
 // -------------------------
@@ -664,7 +685,11 @@ function setup() {
 
 function draw() {
 
+  updateHandTracking();
+
   updatePlayerInput();
+
+  updatePinchDetection();
 
   updateSettingsSlidersVisibility();
 
@@ -726,12 +751,39 @@ function updatePlayerInput() {
 
   else if (playerInputMode === "hand") {
 
-    // MediaPipe will eventually update:
-    //
-    // playerPointerX
-    // playerPointerY
-    //
-    // Nothing needed here yet.
+    // Make sure a hand is actually detected
+    if (handLandmarks.length === 0) {
+      return;
+    }
+
+
+    // MediaPipe landmark 4 = thumb tip
+    let thumbTip = handLandmarks[4];
+
+
+    // Mirror X because webcam is mirrored
+    playerPointerX =
+      (1 - thumbTip.x) * width;
+
+
+    playerPointerY =
+      thumbTip.y * height;
+
+
+    // Keep pointer inside canvas
+    playerPointerX =
+      constrain(
+        playerPointerX,
+        0,
+        width
+      );
+
+    playerPointerY =
+      constrain(
+        playerPointerY,
+        0,
+        height
+      );
   }
 }
 
@@ -1564,6 +1616,7 @@ if (
   pop();
 }
 
+  drawHandLandmarksOnPreview();
 
   drawBackButton();
 }
@@ -1697,6 +1750,313 @@ function disableWebcam() {
   createPopup(
     "Camera turned off"
   );
+}
+
+async function initializeHandTracking() {
+
+  // Don't initialize twice
+  if (handLandmarker !== null) {
+    return;
+  }
+
+
+  try {
+
+    let vision =
+      await window.FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
+      );
+
+
+    handLandmarker =
+      await window.HandLandmarker.createFromOptions(
+        vision,
+        {
+
+          baseOptions: {
+
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+
+            delegate: "GPU"
+          },
+
+
+          runningMode: "VIDEO",
+
+          numHands: 1,
+
+          minHandDetectionConfidence: 0.5,
+
+          minHandPresenceConfidence: 0.5,
+
+          minTrackingConfidence: 0.5
+        }
+      );
+
+
+    handTrackingReady = true;
+
+
+    createPopup(
+      "Hand tracking ready!"
+    );
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "MediaPipe failed:",
+      error
+    );
+
+
+    createPopup(
+      "Hand tracking failed"
+    );
+  }
+}
+
+window.addEventListener(
+  "mediapipe-ready",
+
+  function () {
+
+    initializeHandTracking();
+
+  }
+);
+
+if (
+  window.HandLandmarker &&
+  window.FilesetResolver
+) {
+
+  initializeHandTracking();
+}
+
+
+function updateHandTracking() {
+
+  if (
+    !webcamEnabled ||
+    !webcamReady ||
+    !handTrackingReady ||
+    handLandmarker === null
+  ) {
+
+    handLandmarks = [];
+
+    return;
+  }
+
+
+  let video =
+    webcam.elt;
+
+
+  // Don't process the exact same video frame twice
+  if (
+    video.currentTime ===
+    lastVideoTime
+  ) {
+
+    return;
+  }
+
+
+  lastVideoTime =
+    video.currentTime;
+
+
+  let results =
+    handLandmarker.detectForVideo(
+      video,
+      performance.now()
+    );
+
+
+  if (
+  results.landmarks &&
+  results.landmarks.length > 0
+) {
+
+  handLandmarks =
+    results.landmarks[0];
+
+  playerInputMode = "hand";
+}
+
+else {
+
+  handLandmarks = [];
+
+  playerInputMode = "mouse";
+}
+
+}
+
+function drawHandLandmarksOnPreview() {
+
+  if (
+    !webcamEnabled ||
+    !webcamReady ||
+    handLandmarks.length === 0
+  ) {
+
+    return;
+  }
+
+
+  // Same dimensions as your webcam preview
+  let previewWidth = 240;
+  let previewHeight = 135;
+
+  let centerX = width / 2;
+  let centerY = 560;
+
+
+  push();
+
+
+  // ========================================
+  // LANDMARK DOTS
+  // ========================================
+
+  noStroke();
+
+  fill("#3BA9FF");
+
+
+  for (let landmark of handLandmarks) {
+
+    // MediaPipe gives normalized coordinates:
+    // x = 0 to 1
+    // y = 0 to 1
+
+    // Mirror X because your webcam preview is mirrored
+    let x =
+      centerX +
+      (0.5 - landmark.x) *
+      previewWidth;
+
+
+    let y =
+      centerY +
+      (landmark.y - 0.5) *
+      previewHeight;
+
+
+    circle(
+      x,
+      y,
+      7
+    );
+  }
+
+
+  pop();
+}
+
+function getHandLandmarkDistance(
+  landmarkA,
+  landmarkB
+) {
+
+  let dx =
+    landmarkA.x - landmarkB.x;
+
+  let dy =
+    landmarkA.y - landmarkB.y;
+
+
+  return sqrt(
+    dx * dx +
+    dy * dy
+  );
+}
+
+function updatePinchDetection() {
+
+  // ========================================
+  // MAKE SURE HAND EXISTS
+  // ========================================
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+
+    indexPinching = false;
+
+    return;
+  }
+
+
+  // ========================================
+  // LANDMARKS
+  // ========================================
+
+  // Thumb tip
+  let thumbTip =
+    handLandmarks[4];
+
+
+  // Index fingertip
+  let indexTip =
+    handLandmarks[8];
+
+
+  // ========================================
+  // DISTANCE
+  // ========================================
+
+  let indexDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      indexTip
+    );
+
+
+  let currentlyPinching =
+    indexDistance < pinchThreshold;
+
+
+  // ========================================
+  // NEW PINCH
+  // ========================================
+
+  if (
+    currentlyPinching &&
+    !indexPinching
+  ) {
+
+    indexPinching = true;
+
+
+    // Only attack while actually
+    // playing Tower Defense
+    if (
+      screen === "towerDefense" &&
+      !tdPaused &&
+      !tdGameOver &&
+      !tdVictory
+    ) {
+
+      useIndexAttack();
+    }
+  }
+
+
+  // ========================================
+  // PINCH RELEASED
+  // ========================================
+
+  else if (!currentlyPinching) {
+
+    indexPinching = false;
+  }
 }
 
 // ============================================================
@@ -3386,43 +3746,81 @@ drawTowerDefenseYetiHealth();
 
 function drawPlayerPointer() {
 
-  // Don't show our custom pointer
-  // while we're testing with mouse
-  if (playerInputMode === "mouse") {
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
     return;
   }
 
 
   push();
 
+  rectMode(CENTER);
 
-  // Outer pixel targeting box
+
+  // ========================================
+  // OUTER TARGET
+  // ========================================
+
   noFill();
 
   stroke("white");
   strokeWeight(4);
 
-  rectMode(CENTER);
+  rect(
+    playerPointerX,
+    playerPointerY,
+    36,
+    36
+  );
+
+
+  // ========================================
+  // INNER TARGET
+  // ========================================
+
+  stroke("#3BA9FF");
+  strokeWeight(3);
 
   rect(
     playerPointerX,
     playerPointerY,
-    30,
-    30
+    22,
+    22
   );
 
 
-  // Center point
-  fill("#3BA9FF");
+  // ========================================
+  // CENTER
+  // ========================================
 
   noStroke();
 
+if (indexPinching) {
+
+  fill("#FFFFFF");
+
   rect(
-    playerPointerX - 3,
-    playerPointerY - 3,
+    playerPointerX,
+    playerPointerY,
+    12,
+    12
+  );
+
+}
+
+else {
+
+  fill("#3BA9FF");
+
+  rect(
+    playerPointerX,
+    playerPointerY,
     6,
     6
   );
+}
 
 
   pop();
