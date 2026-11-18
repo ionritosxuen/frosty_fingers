@@ -268,6 +268,10 @@ let shapeSortCompleted = false;
 let shapeSortRewardGiven = false;
 let shapeSortInitialized = false;
 
+let shapeSortConfettiStartTime =0;
+let shapeSortConfettiDuration = 4000;
+
+
 let confettiColor = [
   "#FF595E",
   "#FFCA3A",
@@ -1321,12 +1325,10 @@ function shapeSortScreen() {
   }
 
   drawYeti(254, 329, 4);
-  //drawTitle("SHAPE SORT");
-
   drawShapeSortBoxes();
   drawShapeSortShapes();
- // drawShapeSortWarning();
-  //drawShapeSortConfetti();
+  drawShapeSortWarning();
+  drawShapeSortConfetti();
 
   if (shapeSortCompleted) {
     drawShapeSortCompletion();
@@ -1668,6 +1670,9 @@ function drawShapeSortWarning() {
 
 function createShapeSortConfetti(box) {
 
+  // Start the 2-second confetti timer
+  shapeSortConfettiStartTime = millis();
+
   for (let i = 0; i < 20; i++) {
     shapeSortConfetti.push(
       new Confetti(
@@ -1681,8 +1686,16 @@ function createShapeSortConfetti(box) {
 
 function drawShapeSortConfetti() {
 
+  // Stop confetti after the duration is over
+  if (millis() - shapeSortConfettiStartTime > shapeSortConfettiDuration) {
+    shapeSortConfetti = [];
+    return;
+  }
+
   for (let i = shapeSortConfetti.length - 1; i >= 0; i--) {
+
     let confetti = shapeSortConfetti[i];
+
     confetti.confettiDisplay();
 
     if (confetti.y > height + 80) {
