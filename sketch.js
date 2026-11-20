@@ -493,16 +493,58 @@ class Confetti {
 function mouseDragged() {
 
   if (screen === "shapeSort") {
+
     shapeSortMouseDragged();
+
+  }
+
+  else if (screen === "building") {
+
+    buildingMouseDragged();
+
   }
 }
+
 
 function mouseReleased() {
 
   if (screen === "shapeSort") {
+
     shapeSortMouseReleased();
+
+  }
+
+  else if (screen === "building") {
+
+    buildingMouseReleased();
+
   }
 }
+
+// ============================================================
+// BUILDING BLOCKS GAME
+// ============================================================
+let snowballImage;
+let iceCubeImage;
+let iceBrickImage;
+let snowBlockImage;
+
+let buildingNextId = 0;
+let buildingItems = [];
+let buildingDragging = null;
+
+let buildingInstruction = null;
+
+let buildingScore = 0;
+let buildingGoal = 12;
+
+let buildingCompleted = false;
+let buildingRewardGiven = false;
+
+let buildingMessage = "";
+let buildingMessageStart = 0;
+
+const BUILDING_ITEM_SIZE = 70;
 
 // ============================================================
 // PRELOAD
@@ -620,6 +662,22 @@ cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
 cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
+
+snowballImage = loadImage(
+  "assets/building/snowball.png"
+);
+
+iceCubeImage = loadImage(
+  "assets/building/ice_cube.png"
+);
+
+iceBrickImage = loadImage(
+  "assets/building/ice_brick.png"
+);
+
+snowBlockImage = loadImage(
+  "assets/building/snow_block.png"
+);
 
 }
 
@@ -2145,34 +2203,1045 @@ function drawShapeSortCompletion() {
 }
 
 
+
+
 // ============================================================
-// BUILDING GAME
+// BUILDING BLOCKS GAME
 // ============================================================
+
+function resetBuildingGame() {
+
+  buildingItems = [];
+  buildingDragging = null;
+
+  buildingScore = 0;
+  buildingCompleted = false;
+  buildingRewardGiven = false;
+
+  buildingMessage = "";
+
+  buildingNextId = 0;
+
+  // Original starting block
+  let startingBlock = {
+    id: buildingNextId++,
+    name: "ICE CUBE",
+    type: "iceCube",
+    x: 500,
+    y: 430,
+    placed: true
+  };
+
+  buildingItems.push(startingBlock);
+
+  buildingInstruction = {
+    moving: {
+      name: "SNOWBALL",
+      type: "snowball"
+    },
+
+    targetId: startingBlock.id,
+
+    direction: "above"
+  };
+}
+
 
 function buildingScreen() {
 
-  background("#BCE9FF");
+  // Pixel-art snowy background
+  background("#9EDCF5");
 
-  drawTitle("BUILDING BLOCKS");
+  let instructionTarget = getBuildingTarget();
 
+  // Pixel snow pattern
+  noStroke();
+  fill("#BCE9FF");
 
-  fill("black");
+  for (let x = 0; x < width; x += 40) {
+    for (let y = 0; y < height; y += 40) {
+      if ((x + y) % 80 === 0) {
+        rect(x, y, 20, 20);
+      }
+    }
+  }
 
+  // -----------------------------
+  // PIXEL TITLE
+  // -----------------------------
+
+  fill("#17324D");
+  noStroke();
+
+  rect(250, 20, 500, 70);
+
+  fill("white");
   textAlign(CENTER, CENTER);
-
-  textSize(25);
-
+  textSize(38);
 
   text(
-    "Building game goes here",
+    "BUILDING BLOCKS",
     width / 2,
+    55
+  );
+
+
+  // -----------------------------
+  // INSTRUCTION
+  // -----------------------------
+
+  if (
+  !buildingCompleted &&
+  buildingInstruction !== null &&
+  instructionTarget !== null
+) { 
+
+    fill("#17324D");
+    rect(120, 105, 760, 60);
+
+    fill("white");
+    textAlign(CENTER, CENTER);
+    textSize(21);
+
+    let directionText = "";
+
+if (buildingInstruction.direction === "above") {
+  directionText = "ON TOP OF";
+}
+
+else if (buildingInstruction.direction === "below") {
+  directionText = "BELOW";
+}
+
+else if (buildingInstruction.direction === "left") {
+  directionText = "TO THE LEFT OF";
+}
+
+else if (buildingInstruction.direction === "right") {
+  directionText = "TO THE RIGHT OF";
+}
+
+
+text(
+  "PLACE THE " +
+  buildingInstruction.moving.name +
+  " " +
+  directionText +
+  " THIS " +
+  instructionTarget.name,
+  width / 2,
+  135
+);
+  }
+
+
+  // -----------------------------
+  // SCORE
+  // -----------------------------
+
+  fill("#17324D");
+  textAlign(RIGHT, CENTER);
+  textSize(18);
+
+  text(
+    buildingScore + " / " + buildingGoal,
+    950,
+    55
+  );
+
+
+  // =============================
+  // LARGE BUILDING ZONE
+  // =============================
+
+  fill("#EAF9FF");
+  stroke("#17324D");
+  strokeWeight(6);
+
+  rect(
+    70,
+    185,
+    860,
+    320
+  );
+
+  // Inner pixel border
+  noFill();
+  stroke("#65B9DD");
+  strokeWeight(4);
+
+  rect(
+    82,
+    197,
+    836,
+    296
+  );
+
+  noStroke();
+
+  fill("#4A90C2");
+  textAlign(LEFT, TOP);
+  textSize(16);
+
+  text(
+    "BUILDING ZONE",
+    95,
+    210
+  );
+
+
+  // =============================
+  // DRAW PLACED ITEMS
+  // =============================
+
+  let targetToHighlight = getBuildingTarget();
+
+for (let item of buildingItems) {
+
+  if (item.placed) {
+
+    if (item === targetToHighlight) {
+      drawBuildingTargetHighlight(item);
+    }
+
+    drawBuildingItem(item);
+  }
+}
+  
+
+
+
+  // =============================
+  // ITEM SUPPLY BAR
+  // =============================
+
+  fill("#17324D");
+  noStroke();
+
+  rect(
+    70,
+    525,
+    860,
+    145
+  );
+
+  fill("white");
+  textAlign(CENTER, CENTER);
+  textSize(15);
+
+  text(
+    "DRAG AN ITEM INTO THE BUILDING ZONE",
+    width / 2,
+    545
+  );
+
+
+  // Infinite item choices
+  drawBuildingSupplyItem(
+    "SNOWBALL",
+    "snowball",
+    200,
+    600
+  );
+
+  drawBuildingSupplyItem(
+    "ICE CUBE",
+    "iceCube",
+    400,
+    600
+  );
+
+ drawBuildingSupplyItem(
+  "ICE BRICK",
+  "iceBrick",
+  600,
+  600
+);
+
+  drawBuildingSupplyItem(
+    "SNOW BLOCK",
+    "snowBlock",
+    800,
+    600
+  );
+
+
+  // Draw currently dragged object last
+  // so it appears above everything else.
+
+  if (buildingDragging !== null) {
+    drawBuildingItem(buildingDragging);
+  }
+
+
+  // -----------------------------
+  // WRONG MOVE
+  // -----------------------------
+
+  if (
+    buildingMessage !== "" &&
+    millis() - buildingMessageStart < 1200
+  ) {
+
+    fill("#D62828");
+    stroke("white");
+    strokeWeight(3);
+
+    rect(
+      350,
+      290,
+      300,
+      70
+    );
+
+    noStroke();
+    fill("white");
+
+    textAlign(CENTER, CENTER);
+    textSize(28);
+
+    text(
+      buildingMessage,
+      width / 2,
+      325
+    );
+  }
+
+
+  if (buildingCompleted) {
+
+    drawBuildingCompletion();
+
+  } else {
+
+    drawBackButton();
+  }
+}
+function drawBuildingItem(item, showName = false) {
+
+  push();
+
+  imageMode(CENTER);
+
+  noSmooth();
+
+
+  // =====================================
+  // SNOWBALL
+  // =====================================
+
+  if (item.type === "snowball") {
+
+    image(
+      snowballImage,
+      item.x,
+      item.y,
+      70,
+      70
+    );
+  }
+
+
+  // =====================================
+  // ICE CUBE
+  // =====================================
+
+  else if (item.type === "iceCube") {
+
+    image(
+      iceCubeImage,
+      item.x,
+      item.y,
+      70,
+      70
+    );
+  }
+
+
+  // =====================================
+  // ICE BRICK
+  // =====================================
+
+  else if (item.type === "iceBrick") {
+
+    image(
+      iceBrickImage,
+      item.x,
+      item.y,
+      70,
+      70
+    );
+  }
+
+
+  // =====================================
+  // SNOW BLOCK
+  // =====================================
+
+  else if (item.type === "snowBlock") {
+
+    image(
+      snowBlockImage,
+      item.x,
+      item.y,
+      70,
+      70
+    );
+  }
+
+
+  // =====================================
+  // DRAGGING HIGHLIGHT
+  // =====================================
+
+  if (buildingDragging === item) {
+
+    rectMode(CENTER);
+
+    noFill();
+
+    stroke("white");
+
+    strokeWeight(4);
+
+    rect(
+      item.x,
+      item.y,
+      80,
+      80
+    );
+  }
+
+
+  pop();
+
+
+  // =====================================
+  // ITEM NAME
+  // Only show in infinite supply
+  // =====================================
+
+  if (showName) {
+
+    push();
+
+    fill("white");
+
+    noStroke();
+
+    textAlign(CENTER, CENTER);
+
+    textSize(13);
+
+    text(
+      item.name,
+      item.x,
+      item.y + 50
+    );
+
+    pop();
+  }
+}
+function drawBuildingTargetHighlight(item) {
+
+  push();
+
+  rectMode(CENTER);
+
+  noFill();
+
+  if (frameCount % 40 < 20) {
+
+    stroke("#FFFFFF");
+
+  } else {
+
+    stroke("#1982C4");
+
+  }
+
+  strokeWeight(6);
+
+  rect(
+    item.x,
+    item.y,
+    115,
+    115
+  );
+
+  pop();
+}
+function drawBuildingSupplyItem(name, type, x, y) {
+
+  let supplyItem = {
+    name: name,
+    type: type,
+    x: x,
+    y: y
+  };
+
+  drawBuildingItem(supplyItem, showName = true);
+}
+function newBuildingInstruction() {
+
+  let itemTypes = [
+    { name: "SNOWBALL", type: "snowball" },
+    { name: "ICE CUBE", type: "iceCube" },
+    { name: "ICE BRICK", type: "iceBrick" },
+    { name: "SNOW BLOCK", type: "snowBlock" }
+  ];
+
+
+  for (let attempt = 0; attempt < 200; attempt++) {
+
+    let targetItem = random(buildingItems);
+
+    let possibleDirections = [];
+
+
+    // ==========================
+    // ABOVE
+    // ==========================
+
+    let aboveX = targetItem.x;
+    let aboveY = targetItem.y - 60;
+
+    if (
+      aboveY >= 260 &&
+      !buildingSpotOccupied(aboveX, aboveY)
+    ) {
+
+      possibleDirections.push("above");
+    }
+
+
+    // ==========================
+    // BELOW
+    // ==========================
+
+    let belowX = targetItem.x;
+    let belowY = targetItem.y + 60;
+
+    if (
+      belowY <= 450 &&
+      !buildingSpotOccupied(belowX, belowY)
+    ) {
+
+      possibleDirections.push("below");
+    }
+
+
+    // ==========================
+    // LEFT
+    // ==========================
+
+    let leftX = targetItem.x - 60;
+    let leftY = targetItem.y;
+
+    if (
+      leftX >= 150 &&
+      !buildingSpotOccupied(leftX, leftY)
+    ) {
+
+      possibleDirections.push("left");
+    }
+
+
+    // ==========================
+    // RIGHT
+    // ==========================
+
+    let rightX = targetItem.x + 60;
+    let rightY = targetItem.y;
+
+    if (
+      rightX <= 850 &&
+      !buildingSpotOccupied(rightX, rightY)
+    ) {
+
+      possibleDirections.push("right");
+    }
+
+
+    // ==========================
+    // CREATE INSTRUCTION
+    // ==========================
+
+    if (possibleDirections.length > 0) {
+
+      let movingItem = random(itemTypes);
+
+      let chosenDirection =
+        random(possibleDirections);
+
+
+      buildingInstruction = {
+
+        moving: movingItem,
+
+        targetId: targetItem.id,
+
+        direction: chosenDirection
+
+      };
+
+
+      return;
+    }
+  }
+}
+function buildingSpotOccupied(x, y) {
+
+  for (let item of buildingItems) {
+
+    // Check whether an item already occupies
+    // this grid position
+    if (
+      abs(x - item.x) < 20 &&
+      abs(y - item.y) < 20
+    ) {
+
+      return true;
+    }
+  }
+
+  return false;
+}
+function getBuildingTarget() {
+
+  if (buildingInstruction === null) {
+    return null;
+  }
+
+  for (let item of buildingItems) {
+
+    if (item.id === buildingInstruction.targetId) {
+      return item;
+    }
+  }
+
+  return null;
+}
+function drawBuildingCorrectPopup() {
+
+  if (!buildingCorrectPopup) {
+    return;
+  }
+
+  if (
+    millis() - buildingCorrectPopupStart >
+    buildingCorrectPopupDuration
+  ) {
+    buildingCorrectPopup = false;
+    return;
+  }
+
+  push();
+
+  rectMode(CORNER);
+
+  fill("white");
+  stroke("#4A90C2");
+  strokeWeight(4);
+
+  rect(
+    width / 2 - 150,
+    235,
+    300,
+    55,
+    10
+  );
+
+  noStroke();
+  fill("#17324D");
+
+  textAlign(CENTER, CENTER);
+  textSize(22);
+
+  text(
+    "CORRECT!",
+    width / 2,
+    262
+  );
+
+  pop();
+}
+
+function buildingMousePressed() {
+
+  // Completed game button
+  if (buildingCompleted) {
+
+    if (
+      insideButton(
+        350,
+        445,
+        300,
+        55
+      )
+    ) {
+
+      screen = "games";
+    }
+
+    return;
+  }
+
+
+  // Back button
+  if (
+    insideButton(
+      30,
+      30,
+      130,
+      55
+    )
+  ) {
+
+    screen = "games";
+
+    return;
+  }
+
+  // =========================================
+  // INFINITE SUPPLY ITEMS
+  // =========================================
+
+  let supplies = [
+
+    {
+      name: "SNOWBALL",
+      type: "snowball",
+      x: 200,
+      y: 600
+    },
+
+    {
+      name: "ICE CUBE",
+      type: "iceCube",
+      x: 400,
+      y: 600
+    },
+
+    {
+   name: "ICE BRICK",
+    type: "iceBrick",
+    x: 600,
+   y: 600
+  },
+
+    {
+      name: "SNOW BLOCK",
+      type: "snowBlock",
+      x: 800,
+      y: 600
+    }
+
+  ];
+
+
+  for (let supply of supplies) {
+
+    let d = dist(
+      mouseX,
+      mouseY,
+      supply.x,
+      supply.y
+    );
+
+
+    if (d < 65) {
+
+      // Make a COPY of the supply item.
+      // The original stays at the bottom.
+
+      buildingDragging = {
+
+        name: supply.name,
+
+        type: supply.type,
+
+        x: supply.x,
+
+        y: supply.y,
+
+        placed: false
+
+      };
+
+      return;
+    }
+  }
+}
+
+
+function buildingMouseDragged() {
+
+  if (buildingDragging !== null) {
+
+    buildingDragging.x = mouseX;
+
+    buildingDragging.y = mouseY;
+
+  }
+}
+
+
+function buildingMouseReleased() {
+
+  if (buildingDragging === null) {
+    return;
+  }
+
+
+  let item = buildingDragging;
+
+  buildingDragging = null;
+
+
+  // -----------------------------------------
+  // MUST BE CORRECT ITEM
+  // -----------------------------------------
+
+  if (
+    item.type !== buildingInstruction.moving.type
+  ) {
+
+    buildingMessage = "TRY AGAIN!";
+
+    buildingMessageStart = millis();
+
+    return;
+  }
+
+
+  let targetItem = getBuildingTarget();
+
+if (targetItem === null) {
+
+  buildingMessage = "TRY AGAIN!";
+  buildingMessageStart = millis();
+
+  return;
+}
+
+
+  // -----------------------------------------
+  // CALCULATE CORRECT LOCATION
+  // -----------------------------------------
+
+  let correctX = targetItem.x;
+
+  let correctY = targetItem.y;
+  if (buildingInstruction.direction === "above") {
+
+  correctY = targetItem.y - 60;
+
+}
+
+else if (buildingInstruction.direction === "below") {
+
+  correctY = targetItem.y + 60;
+
+}
+
+else if (buildingInstruction.direction === "left") {
+
+  correctX = targetItem.x - 60;
+
+}
+
+else if (buildingInstruction.direction === "right") {
+
+  correctX = targetItem.x + 60;
+
+}
+
+  
+
+  // -----------------------------------------
+  // CHECK HOW CLOSE PLAYER DROPPED IT
+  // -----------------------------------------
+
+  let dropDistance = dist(
+    item.x,
+    item.y,
+    correctX,
+    correctY
+  );
+
+
+  if (dropDistance > 90) {
+
+    buildingMessage = "TRY AGAIN!";
+
+    buildingMessageStart = millis();
+
+    return;
+  }
+
+
+  // -----------------------------------------
+  // CORRECT!
+  // -----------------------------------------
+
+ item.id = buildingNextId++;
+
+item.x = correctX;
+item.y = correctY;
+
+item.placed = true;
+
+buildingItems.push(item);
+
+
+  buildingScore++;
+
+
+  buildingCorrectPopup = true;
+  buildingCorrectPopupStart = millis();
+
+
+  // -----------------------------------------
+  // FINISHED?
+  // -----------------------------------------
+
+  if (
+    buildingScore >= buildingGoal
+  ) {
+
+    buildingCompleted = true;
+
+
+    if (!buildingRewardGiven) {
+
+      gems += 5;
+
+      buildingRewardGiven = true;
+
+    }
+
+  }
+
+  else {
+
+    newBuildingInstruction();
+
+  }
+}
+function drawBuildingCompletion() {
+
+  // Dark overlay
+  push();
+
+  fill(23, 50, 77, 180);
+  noStroke();
+
+  rectMode(CORNER);
+
+  rect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  // =====================================
+  // PIXEL VICTORY BOX
+  // =====================================
+
+  fill("#EAF9FF");
+
+  stroke("#17324D");
+  strokeWeight(8);
+
+  rect(
+    200,
+    170,
+    600,
     350
   );
 
 
-  drawBackButton();
-}
+  // Inner border
+  noFill();
 
+  stroke("#65B9DD");
+  strokeWeight(5);
+
+  rect(
+    215,
+    185,
+    570,
+    320
+  );
+
+
+  // =====================================
+  // CONGRATULATIONS
+  // =====================================
+
+  noStroke();
+
+  fill("#17324D");
+
+  textAlign(CENTER, CENTER);
+
+  textSize(42);
+
+  text(
+    "CONGRATULATIONS!",
+    width / 2,
+    245
+  );
+
+
+  textSize(22);
+
+  text(
+    "YOU COMPLETED THE BUILD!",
+    width / 2,
+    305
+  );
+
+
+  // =====================================
+  // GEM REWARD
+  // =====================================
+
+  textSize(36);
+
+  text(
+    "+5 GEMS",
+    width / 2,
+    370
+  );
+
+
+  textSize(18);
+
+  text(
+    "GREAT JOB!",
+    width / 2,
+    415
+  );
+
+  pop();
+
+
+  // =====================================
+  // BACK BUTTON
+  // =====================================
+
+  drawButton(
+    "BACK TO GAMES",
+    350,
+    445,
+    300,
+    55
+  );
+}
 
 // ============================================================
 // TOWER DEFENSE GAME
@@ -4833,6 +5902,8 @@ function mousePressed() {
   // SHAPE SORT
   // ==========================================================
 
+
+  // SHAPE SORT
   if (screen === "shapeSort") {
 
     shapeSortMousePressed();
@@ -5057,6 +6128,10 @@ if (
       return;
     }
 
+  // BUILDING BLOCKS
+  if (screen === "building") {
+
+    buildingMousePressed();
 
     return;
   }
@@ -5150,17 +6225,20 @@ if (
 
 
     // BUILDING BLOCKS
-    else if (
-      insideButton(
-        350,
-        300,
-        300,
-        70
-      )
-    ) {
+    // BUILDING BLOCKS
+else if (
+  insideButton(
+    350,
+    300,
+    300,
+    70
+  )
+) {
 
-      screen = "building";
-    }
+  resetBuildingGame();
+
+  screen = "building";
+}
 
 
     // PROTECT THE YETI
@@ -5532,4 +6610,6 @@ if (
       screen = "games";
     }
   }
+
 }
+  }
