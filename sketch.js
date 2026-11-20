@@ -410,6 +410,7 @@ let tdAttackSlots = [
 
 //background image
 let shapeSortBackground;
+let gamesBackground;
 
 let shapeSortShapes = [];
 let shapeSortDragging = null;
@@ -560,6 +561,10 @@ function preload() {
   // Load the Yeti spritesheet
   yetiSpriteSheet = loadImage(
     "assets/yeti/yeti_sheet.png"
+  );
+
+  gamesBackground = loadImage(
+    "assets/yeti/Games Background (FF).png"
   );
 
 
@@ -778,37 +783,42 @@ function titleScreen() {
 
 function gamesScreen() {
 
-  background("#BCE9FF");
+  // Draw background
+  if (gamesBackground) {
+    push();
+    imageMode(CORNER);
+    image(gamesBackground, 0, 0, width, height);
+    pop();
+  } else {
+    background("#BCE9FF");
+  }
 
-  drawTitle("GAMES");
-
+  // GAME BUTTONS
+  // Moved lower on the screen
 
   drawButton(
     "SHAPE SORT",
-    350,
-    200,
-    300,
-    70
+    95,
+    130,
+    220,
+    55
   );
-
 
   drawButton(
     "BUILDING BLOCKS",
-    350,
-    300,
-    300,
-    70
+    395,
+    130,
+    220,
+    55
   );
-
 
   drawButton(
     "PROTECT THE YETI",
-    350,
-    400,
-    300,
-    70
+    700,
+    130,
+    220,
+    55
   );
-
 
   drawBackButton();
 }
@@ -5132,51 +5142,46 @@ if (
 
   else if (screen === "games") {
 
-
     // SHAPE SORT
     if (
       insideButton(
-        350,
-        200,
-        300,
-        70
+        95,
+        130,
+        220,
+        55
       )
     ) {
 
       resetShapeSortGame();
-
       screen = "shapeSort";
     }
-
 
     // BUILDING BLOCKS
     else if (
       insideButton(
-        350,
-        300,
-        300,
-        70
+        395,
+        130,
+        220,
+        55
       )
     ) {
 
       screen = "building";
     }
 
-
     // PROTECT THE YETI
     else if (
       insideButton(
-        350,
-        400,
-        300,
-        70
+        700,
+        130,
+        220,
+        55
       )
     ) {
 
       resetTowerDefenseGame();
       screen = "towerDefense";
     }
-
 
     // BACK
     else if (
