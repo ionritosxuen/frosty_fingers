@@ -89,9 +89,29 @@ let handTrackingBusy = false;
 // -------------------------
 
 let indexPinching = false;
+let middlePinching = false;
+let ringPinching = false;
+let pinkyPinching = false;
 
-// How close thumb + index need to be
-let pinchThreshold = 0.055;
+let pinchThreshold = 0.040;
+
+// Finger only needs to move this far away
+// before another pinch can register
+let pinchReleaseThreshold = 0.040;
+
+
+// -------------------------
+// ICE AGE GESTURE
+// -------------------------
+
+let iceAgeGestureActive = false;
+
+let iceAgeGestureStart = 0;
+
+// Hold open hand for 1 second
+let iceAgeHoldTime = 1000;
+
+let iceAgeGestureUsed = false;
 
 // -------------------------
 // PLAYER DATA
@@ -691,6 +711,8 @@ function draw() {
 
   updatePinchDetection();
 
+  updateIceAgeGesture();
+
   updateSettingsSlidersVisibility();
 
   if (screen === "title") {
@@ -952,16 +974,16 @@ function shopScreen() {
   // // CUSTOMIZE YETI
   // // -------------------------
 
-  // drawButton(
-  //   "CUSTOMIZE YETI",
-  //   750,
-  //   600,
-  //   210,
-  //   60
-  // );
+   drawButton(
+     "CUSTOMIZE YETI",
+     750,
+     600,
+     210,
+     60
+   );
 
 
-  // drawBackButton();
+   drawBackButton();
 }
 
 
@@ -1989,27 +2011,36 @@ function updatePinchDetection() {
   ) {
 
     indexPinching = false;
+    middlePinching = false;
+    ringPinching = false;
+    pinkyPinching = false;
 
     return;
   }
 
 
   // ========================================
-  // LANDMARKS
+  // FINGERTIP LANDMARKS
   // ========================================
 
-  // Thumb tip
   let thumbTip =
     handLandmarks[4];
 
-
-  // Index fingertip
   let indexTip =
     handLandmarks[8];
 
+  let middleTip =
+    handLandmarks[12];
+
+  let ringTip =
+    handLandmarks[16];
+
+  let pinkyTip =
+    handLandmarks[20];
+
 
   // ========================================
-  // DISTANCE
+  // DISTANCES FROM THUMB
   // ========================================
 
   let indexDistance =
@@ -2018,45 +2049,319 @@ function updatePinchDetection() {
       indexTip
     );
 
+  let middleDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      middleTip
+    );
 
-  let currentlyPinching =
-    indexDistance < pinchThreshold;
+  let ringDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      ringTip
+    );
+
+  let pinkyDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      pinkyTip
+    );
 
 
   // ========================================
-  // NEW PINCH
+  // WHICH FINGERS ARE CURRENTLY PINCHING?
+  // ========================================
+
+  let indexNow =
+    indexDistance < pinchThreshold;
+
+  let middleNow =
+    middleDistance < pinchThreshold;
+
+  let ringNow =
+    ringDistance < pinchThreshold;
+
+  let pinkyNow =
+    pinkyDistance < pinchThreshold;
+
+
+  // ========================================
+  // INDEX PINCH
   // ========================================
 
   if (
-    currentlyPinching &&
+    indexNow &&
     !indexPinching
   ) {
 
     indexPinching = true;
 
-
-    // Only attack while actually
-    // playing Tower Defense
-    if (
-      screen === "towerDefense" &&
-      !tdPaused &&
-      !tdGameOver &&
-      !tdVictory
-    ) {
+    if (canUseHandAttack()) {
 
       useIndexAttack();
     }
   }
 
+  else if (
+  indexDistance >
+  pinchReleaseThreshold
+) {
+
+  indexPinching = false;
+}
+
 
   // ========================================
-  // PINCH RELEASED
+  // MIDDLE PINCH
   // ========================================
 
-  else if (!currentlyPinching) {
+  if (
+    middleNow &&
+    !middlePinching
+  ) {
 
-    indexPinching = false;
+    middlePinching = true;
+
+    if (canUseHandAttack()) {
+
+      useMiddleAttack();
+    }
   }
+
+  else if (
+  middleDistance >
+  pinchReleaseThreshold
+) {
+
+  middlePinching = false;
+}
+
+
+  // ========================================
+  // RING PINCH
+  // ========================================
+
+  if (
+    ringNow &&
+    !ringPinching
+  ) {
+
+    ringPinching = true;
+
+    if (canUseHandAttack()) {
+
+      useRingAttack();
+    }
+  }
+
+  else if (
+  ringDistance >
+  pinchReleaseThreshold
+) {
+
+  ringPinching = false;
+}
+
+
+  // ========================================
+  // PINKY PINCH
+  // ========================================
+
+  if (
+    pinkyNow &&
+    !pinkyPinching
+  ) {
+
+    pinkyPinching = true;
+
+    if (canUseHandAttack()) {
+
+      usePinkyAttack();
+    }
+  }
+
+  else if (
+  pinkyDistance >
+  pinchReleaseThreshold
+) {
+
+  pinkyPinching = false;
+}
+}
+
+function canUseHandAttack() {
+
+  return (
+    screen === "towerDefense" &&
+    !tdPaused &&
+    !tdGameOver &&
+    !tdVictory
+  );
+}
+
+function updateIceAgeGesture() {
+
+  // ========================================
+  // REQUIRE HAND
+  // ========================================
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+
+    iceAgeGestureActive = false;
+
+    return;
+  }
+
+
+  // Only care about this gesture
+  // during Tower Defense
+  if (
+    screen !== "towerDefense" ||
+    tdPaused ||
+    tdGameOver ||
+    tdVictory
+  ) {
+
+    iceAgeGestureActive = false;
+
+    return;
+  }
+
+
+  let thumbTip =
+    handLandmarks[4];
+
+  let indexTip =
+    handLandmarks[8];
+
+  let middleTip =
+    handLandmarks[12];
+
+  let ringTip =
+    handLandmarks[16];
+
+  let pinkyTip =
+    handLandmarks[20];
+
+
+  // ========================================
+  // DISTANCES FROM THUMB
+  // ========================================
+
+  let indexDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      indexTip
+    );
+
+  let middleDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      middleTip
+    );
+
+  let ringDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      ringTip
+    );
+
+  let pinkyDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      pinkyTip
+    );
+
+
+  // ========================================
+  // OPEN HAND
+  // ========================================
+
+  let openThreshold = 0.15;
+
+
+  let handIsOpen =
+    indexDistance > openThreshold &&
+    middleDistance > openThreshold &&
+    ringDistance > openThreshold &&
+    pinkyDistance > openThreshold;
+
+
+  // ========================================
+  // START HOLD
+  // ========================================
+
+  if (
+    handIsOpen &&
+    !iceAgeGestureActive
+  ) {
+
+    iceAgeGestureActive = true;
+
+    iceAgeGestureStart =
+      millis();
+  }
+
+
+  // ========================================
+  // KEEP HOLDING
+  // ========================================
+
+  else if (
+    handIsOpen &&
+    iceAgeGestureActive
+  ) {
+
+    if (
+      millis() - iceAgeGestureStart
+      >= iceAgeHoldTime
+    ) {
+
+      // Only activate if charged
+      if (
+  handIsOpen &&
+  iceAgeGestureActive &&
+  !iceAgeGestureUsed
+) {
+
+  if (
+    millis() - iceAgeGestureStart
+    >= iceAgeHoldTime
+  ) {
+
+    if (
+      tdIceAgeCharge >=
+      tdIceAgeKillsNeeded
+    ) {
+
+      useIceAge();
+
+      iceAgeGestureUsed = true;
+    }
+  }
+}
+
+
+      // Prevent repeatedly firing
+      // while hand stays open
+      iceAgeGestureUsed = true;
+    }
+  }
+
+
+  // ========================================
+  // HAND CLOSED AGAIN
+  // ========================================
+
+  else {
+
+  iceAgeGestureActive = false;
+
+  iceAgeGestureUsed = false;
+}
 }
 
 // ============================================================
@@ -3797,7 +4102,12 @@ function drawPlayerPointer() {
 
   noStroke();
 
-if (indexPinching) {
+if (
+  indexPinching ||
+  middlePinching ||
+  ringPinching ||
+  pinkyPinching
+) {
 
   fill("#FFFFFF");
 
@@ -4482,7 +4792,7 @@ function drawIceAgeMeter() {
   ) {
 
     text(
-      "ICE AGE READY! - PRESS 5",
+      "ICE AGE READY! - OPEN HAND",
       x + barWidth / 2,
       y - 18
     );
