@@ -260,6 +260,31 @@ let tdEnemies = [];
 let tdInitialized = false;
 let tdPaused = false;
 let tdPauseStartTime = 0;
+// -------------------------
+// TOWER DEFENSE ENEMY SPRITES
+// -------------------------
+
+let tdEnemySprites = {
+  goblin: {
+    left: null,
+    right: null
+  },
+
+  slime: {
+    left: null,
+    right: null
+  },
+
+  spirit: {
+    left: null,
+    right: null
+  },
+
+  wraith: {
+    left: null,
+    right: null
+  }
+};
 
 // ============================================================
 // PLAYER INPUT
@@ -613,6 +638,45 @@ function preload() {
   shapeSortBackground = loadImage(
     "assets/yeti/sortgame.jpg"
   );
+
+  // GOBLIN
+tdEnemySprites.goblin.left = loadImage(
+  "assets/yeti/goblin_left.png"
+);
+
+tdEnemySprites.goblin.right = loadImage(
+  "assets/yeti/goblin_right.png"
+);
+
+
+// SLIME
+tdEnemySprites.slime.left = loadImage(
+  "assets/yeti/slime_left.png"
+);
+
+tdEnemySprites.slime.right = loadImage(
+  "assets/yeti/slime_right.png"
+);
+
+
+// SPIRIT
+tdEnemySprites.spirit.left = loadImage(
+  "assets/yeti/spirit_left.png"
+);
+
+tdEnemySprites.spirit.right = loadImage(
+  "assets/yeti/spirit_right.png"
+);
+
+
+// WRAITH
+tdEnemySprites.wraith.left = loadImage(
+  "assets/yeti/wraith_left.png"
+);
+
+tdEnemySprites.wraith.right = loadImage(
+  "assets/yeti/wraith_right.png"
+);
 
 // connect images to cosmetics
 // connect images to cosmetics
@@ -2228,6 +2292,8 @@ class TDTowerEnemy {
     this.x = path[0].x;
     this.y = path[0].y;
 
+    this.facing = "right";
+
 
     // ========================================
     // OTHER DATA
@@ -2297,6 +2363,14 @@ class TDTowerEnemy {
   let dy =
     this.attackSlot.y - this.y;
 
+  if (this.attackSlot.x < 500) {
+    this.facing = "right";
+  }
+
+  else if (this.attackSlot.x > 500) {
+    this.facing = "left";
+  }
+ 
   let distance =
     dist(
       this.x,
@@ -2334,6 +2408,14 @@ class TDTowerEnemy {
 
     let dy =
       target.y - this.y;
+
+    if (dx < -0.01) {
+      this.facing = "left";
+    }
+
+    else if (dx > 0.01) {
+      this.facing = "right";
+    }
 
 
     let distance =
@@ -2403,45 +2485,27 @@ class TDTowerEnemy {
 
     rectMode(CENTER);
 
-
     // -------------------------
-    // ENEMY
-    // -------------------------
-
-    fill(this.color);
-
-    stroke("white");
-    strokeWeight(3);
-
-    rect(
-      this.x,
-      this.y,
-      this.size,
-      this.size,
-      8
-    );
-
-
-    // -------------------------
-    // EYES
+    // ENEMY SPRITE
     // -------------------------
 
-    fill("white");
-    noStroke();
+    let enemySprite =
+      tdEnemySprites[this.type][this.facing];
 
-    circle(
-      this.x - 8,
-      this.y - 5,
-      7
-    );
+    imageMode(CENTER);
 
-    circle(
-      this.x + 8,
-      this.y - 5,
-      7
-    );
+    if (enemySprite) {
 
+      image(
+        enemySprite,
+        this.x,
+        this.y,
+        55,
+        55
+      );
 
+    }
+    
     // -------------------------
     // HEALTH BAR
     // -------------------------
