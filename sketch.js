@@ -1941,6 +1941,7 @@ function shapeSortMousePressed() {
     return;
   }
 
+
   for (let i = shapeSortShapes.length - 1; i >= 0; i--) {
     let shape = shapeSortShapes[i];
 
@@ -6060,6 +6061,7 @@ if (tdVictory) {
   }
 
 
+
   return;
 }
 
@@ -6127,6 +6129,7 @@ if (
 
       return;
     }
+  }
 
   // BUILDING BLOCKS
   if (screen === "building") {
@@ -6612,4 +6615,4 @@ if (
   }
 
 }
-  }
+  
