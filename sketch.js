@@ -340,6 +340,11 @@ let tdVictoryRewardGiven = false;
 
 let tdVictoryGemReward = 100;
 
+let tdSwordSprite;
+let tdIceSpikeSprite;
+let tdLightningSprite;
+let tdTornadoSprite;
+
 // ============================================================
 // TOWER DEFENSE ENEMY TYPES
 // ============================================================
@@ -377,6 +382,8 @@ const tdEnemyTypes = {
     speed: 1.8,
     color: "#555577"
   }
+
+  
 
 };
 
@@ -676,6 +683,23 @@ tdEnemySprites.wraith.left = loadImage(
 
 tdEnemySprites.wraith.right = loadImage(
   "assets/yeti/wraith_right.png"
+);
+
+// ATTACKS
+tdSwordSprite = loadImage(
+  "assets/yeti/sword.png"
+);
+
+tdIceSpikeSprite = loadImage(
+  "assets/yeti/ice_spike.png"
+);
+
+tdLightningSprite = loadImage(
+  "assets/yeti/lightning.png"
+);
+
+tdTornadoSprite = loadImage(
+  "assets/yeti/tornado.gif"
 );
 
 // connect images to cosmetics
@@ -4364,123 +4388,91 @@ function drawTowerDefenseAttackEffect() {
   let y = tdAttackEffect.y;
 
 
-  push();
+    push();
 
-  strokeWeight(5);
-  noFill();
+  imageMode(CENTER);
+  noStroke();
 
+    // ICE SWORD SWING
+  if (tdAttackEffect.attackType === "index") {
 
-  // ========================================
-  // ICE SWORD
-  // ========================================
+    let elapsed = millis() - tdAttackEffectStart;
 
-  if (
-    tdAttackEffect.attackType ===
-    "index"
-  ) {
+    // Sword animation lasts 500 milliseconds
+    let progress = constrain(elapsed / 500, 0, 1);
 
-    stroke("#E3F6FF");
+    // Swing from upright to diagonal and back
+    let angle = sin(progress * PI) * radians(55);
 
-    line(
-      x - 30,
-      y + 30,
-      x + 30,
-      y - 30
-    );
+    // Only show the sword during its swing
+    if (elapsed < 500) {
+
+      push();
+
+      // Set pivot point at the bottom of the sword
+      translate(x, y + 30);
+
+      // Rotate the sword
+      rotate(angle);
+
+      // Draw sword with its handle at the pivot
+      image(
+        tdSwordSprite,
+        0,
+        -40,
+        55,
+        80
+      );
+
+      pop();
+    }
   }
 
+  // ICE SPIKE SPRITE SHEET
+  else if (tdAttackEffect.attackType === "middle") {
+    let elapsed = millis() - tdAttackEffectStart;
 
-  // ========================================
-  // ICE SPIKE
-  // ========================================
+    // Show frame 1 immediately, then switch to frame 2 after 150ms
+    let sourceY = elapsed < 150 ? 0 : 128;
 
-  else if (
-    tdAttackEffect.attackType ===
-    "middle"
-  ) {
-
-    stroke("#7FDBFF");
-
-    triangle(
-      x,
-      y - 40,
-
-      x - 20,
-      y + 30,
-
-      x + 20,
-      y + 30
-    );
-  }
-
-
-  // ========================================
-  // BLUE LIGHTNING
-  // ========================================
-
-  else if (
-    tdAttackEffect.attackType ===
-    "ring"
-  ) {
-
-    stroke("#247BFF");
-
-    line(
-      x - 20,
-      y - 35,
-      x + 5,
-      y - 10
-    );
-
-    line(
-      x + 5,
-      y - 10,
-      x - 5,
-      y + 10
-    );
-
-    line(
-      x - 5,
-      y + 10,
-      x + 25,
-      y + 35
-    );
-  }
-
-
-  // ========================================
-  // ICE TORNADO
-  // ========================================
-
-  else if (
-    tdAttackEffect.attackType ===
-    "pinky"
-  ) {
-
-    stroke("#BDEFFF");
-
-    ellipse(
+    image(
+      tdIceSpikeSprite,
       x,
       y,
-      65,
-      25
-    );
-
-    ellipse(
-      x,
-      y + 12,
-      45,
-      20
-    );
-
-    ellipse(
-      x,
-      y + 23,
-      25,
-      15
+      80,
+      80,
+      0,
+      sourceY,
+      128,
+      128
     );
   }
 
+  // LIGHTNING BOLT
+  else if (tdAttackEffect.attackType === "ring") {
+
+    image(
+      tdLightningSprite,
+      x,
+      y,
+      80,
+      80
+    );
+
+  }
+
+  // TORNADO
+  else if (tdAttackEffect.attackType === "pinky") {
+
+    image(
+      tdTornadoSprite,
+      x,
+      y,
+      100,
+      100
+    );
+
+  }
 
   pop();
 }
