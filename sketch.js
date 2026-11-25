@@ -410,6 +410,7 @@ let tdAttackSlots = [
 
 //background image
 let shapeSortBackground;
+let buildingBackground;
 
 let shapeSortShapes = [];
 let shapeSortDragging = null;
@@ -439,54 +440,75 @@ const shapeSortBoxes = [
 ];
 
 class Confetti {
-  constructor(_x, _y, _s) {
+
+  constructor(_x, _y) {
+
     this.x = _x;
     this.y = _y;
-    this.speed = _s;
-    this.time = random(0, 100);
+
+    // Random horizontal movement
+    this.xSpeed = random(-3, 3);
+
+    // Shoot upward out of the box
+    this.ySpeed = random(-9, -5);
+
+    // Gravity
+    this.gravity = 0.18;
+
+    // Random size
+    this.size = random(8, 18);
+
+    // Random rotation
+    this.angle = random(TWO_PI);
+    this.spin = random(-0.15, 0.15);
+
+    // Random confetti color
     this.color = random(confettiColor);
-    this.amp = random(2, 30);
-    this.phase = random(0.5, 2);
-    this.size = random(width / 25, height / 50);
-    this.form = round(random(0, 1));
   }
 
-  confettiDisplay() {
-    fill(this.color);
-    noStroke();
-    push();
-    translate(this.x, this.y);
-    translate(
-      this.amp * sin(this.time * this.phase),
-      this.speed * cos(2 * this.time * this.phase)
-    );
-    rotate(this.time);
-    rectMode(CENTER);
-    scale(
-      cos(this.time / 4),
-      sin(this.time / 4)
-    );
 
-    if (this.form === 0) {
-      rect(
-        0,
-        0,
-        this.size,
-        this.size / 2
-      );
-    } else {
-      ellipse(
-        0,
-        0,
-        this.size
-      );
-    }
+  update() {
+
+    // Move
+    this.x += this.xSpeed;
+    this.y += this.ySpeed;
+
+    // Gravity pulls it downward
+    this.ySpeed += this.gravity;
+
+    // Rotate
+    this.angle += this.spin;
+  }
+
+
+  display() {
+
+    push();
+
+    translate(this.x, this.y);
+
+    rotate(this.angle);
+
+    fill(this.color);
+
+    noStroke();
+
+    rectMode(CENTER);
+
+    rect(
+      0,
+      0,
+      this.size,
+      this.size / 2
+    );
 
     pop();
+  }
 
-    this.time = this.time + 0.1;
-    this.speed += 1 / 200;
-    this.y += this.speed;
+
+  isOffScreen() {
+
+    return this.y > height + 30;
   }
 }
 
@@ -543,6 +565,10 @@ let buildingRewardGiven = false;
 
 let buildingMessage = "";
 let buildingMessageStart = 0;
+// CORRECT popup
+let buildingCorrectPopup = false;
+let buildingCorrectPopupStart = 0;
+let buildingCorrectPopupDuration = 1000;
 
 const BUILDING_ITEM_SIZE = 70;
 
@@ -677,6 +703,9 @@ iceBrickImage = loadImage(
 
 snowBlockImage = loadImage(
   "assets/building/snow_block.png"
+);
+buildingBackground = loadImage(
+  "assets/background/building_background.jpg"
 );
 
 }
@@ -2102,54 +2131,93 @@ function drawShapeSortWarning() {
 
   if (
     shapeSortWarningBox === null ||
-    millis() - shapeSortWarningStart > 1200
+    millis() - shapeSortWarningStart > 1000
   ) {
     return;
   }
 
   push();
+
+  let warningX =
+    shapeSortWarningBox.x +
+    shapeSortWarningBox.w / 2;
+
+  let warningY =
+    shapeSortWarningBox.y - 45;
+
+  rectMode(CENTER);
+
+  // Small warning box
   fill("#D62828");
   stroke("white");
   strokeWeight(3);
+
+  rect(
+    warningX,
+    warningY,
+    130,  // about half the box width
+    40,
+    4
+  );
+
+  // Warning text
+  noStroke();
+  fill("white");
+
   textAlign(CENTER, CENTER);
-  textSize(42);
-  text("!", shapeSortWarningBox.x + shapeSortWarningBox.w / 2,
-    shapeSortWarningBox.y - 58);
+  textSize(15);
+
+  text(
+    "TRY AGAIN!",
+    warningX,
+    warningY
+  );
+
   pop();
 }
 
 function createShapeSortConfetti(box) {
 
-  // Start the 2-second confetti timer
-  shapeSortConfettiStartTime = millis();
+  for (let i = 0; i < 30; i++) {
 
-  for (let i = 0; i < 20; i++) {
     shapeSortConfetti.push(
+
       new Confetti(
-        box.x + box.w / 2 + random(-40, 40),
-        box.y + 20,
-        random(-3, -1)
+
+        // Start around center of box
+        box.x + box.w / 2 + random(-50, 50),
+
+        // Start near top of box
+        box.y + 20
+
       )
+
     );
   }
 }
 
 function drawShapeSortConfetti() {
 
-  // Stop confetti after the duration is over
-  if (millis() - shapeSortConfettiStartTime > shapeSortConfettiDuration) {
-    shapeSortConfetti = [];
-    return;
-  }
-
-  for (let i = shapeSortConfetti.length - 1; i >= 0; i--) {
+  for (
+    let i = shapeSortConfetti.length - 1;
+    i >= 0;
+    i--
+  ) {
 
     let confetti = shapeSortConfetti[i];
 
-    confetti.confettiDisplay();
+    // Move the confetti
+    confetti.update();
 
-    if (confetti.y > height + 80) {
+    // Draw the confetti
+    confetti.display();
+
+
+    // Remove once it falls below screen
+    if (confetti.isOffScreen()) {
+
       shapeSortConfetti.splice(i, 1);
+
     }
   }
 }
@@ -2250,22 +2318,29 @@ function resetBuildingGame() {
 
 function buildingScreen() {
 
-  // Pixel-art snowy background
-  background("#9EDCF5");
+if (buildingBackground) {
+
+    push();
+
+    imageMode(CORNER);
+
+    image(
+      buildingBackground,
+      0,
+      0,
+      width,
+      height
+    );
+
+    pop();
+
+  } else {
+
+    background("#9EDCF5");
+  }
+
 
   let instructionTarget = getBuildingTarget();
-
-  // Pixel snow pattern
-  noStroke();
-  fill("#BCE9FF");
-
-  for (let x = 0; x < width; x += 40) {
-    for (let y = 0; y < height; y += 40) {
-      if ((x + y) % 80 === 0) {
-        rect(x, y, 20, 20);
-      }
-    }
-  }
 
   // -----------------------------
   // PIXEL TITLE
@@ -2286,6 +2361,11 @@ function buildingScreen() {
     55
   );
 
+  drawYeti(
+  940,  // move to right side
+  80,  // near the top
+  3.5   // keep him bigger
+);
 
   // -----------------------------
   // INSTRUCTION
@@ -2298,11 +2378,15 @@ function buildingScreen() {
 ) { 
 
     fill("#17324D");
-    rect(120, 105, 760, 60);
-
-    fill("white");
-    textAlign(CENTER, CENTER);
-    textSize(21);
+    rect(
+  120,  // extends farther left
+  105,
+  760,  // wider to keep the same right edge
+  60
+);
+  fill("white");
+  textAlign(CENTER, CENTER);
+  textSize(21);
 
     let directionText = "";
 
@@ -2330,7 +2414,7 @@ text(
   directionText +
   " THIS " +
   instructionTarget.name,
-  width / 2,
+  565,
   135
 );
   }
@@ -2340,15 +2424,15 @@ text(
   // SCORE
   // -----------------------------
 
-  fill("#17324D");
-  textAlign(RIGHT, CENTER);
-  textSize(18);
+  fill("white");
+  textAlign(LEFT, CENTER);
+textSize(18);
 
-  text(
-    buildingScore + " / " + buildingGoal,
-    950,
-    55
-  );
+text(
+  buildingScore + " / " + buildingGoal,
+  165,
+  135
+);
 
 
   // =============================
@@ -2475,39 +2559,54 @@ for (let item of buildingItems) {
   }
 
 
-  // -----------------------------
-  // WRONG MOVE
-  // -----------------------------
+// =============================
+// YETI WRONG-MOVE COMMENT
+// =============================
 
-  if (
-    buildingMessage !== "" &&
-    millis() - buildingMessageStart < 1200
-  ) {
+if (
+  buildingMessage !== "" &&
+  millis() - buildingMessageStart < 1000
+) {
 
-    fill("#D62828");
-    stroke("white");
-    strokeWeight(3);
+  push();
 
-    rect(
-      350,
-      290,
-      300,
-      70
-    );
+  // Speech bubble
+  fill("white");
+  stroke("#D62828");
+  strokeWeight(3);
 
-    noStroke();
-    fill("white");
+  rect(
+    720,
+    65,
+    150,
+    45,
+    8
+  );
 
-    textAlign(CENTER, CENTER);
-    textSize(28);
+  // Pointer toward Yeti
+  triangle(
+    870, 75,
+    895, 88,
+    870, 100
+  );
 
-    text(
-      buildingMessage,
-      width / 2,
-      325
-    );
-  }
 
+  // Comment
+  noStroke();
+  fill("#D62828");
+
+  textAlign(CENTER, CENTER);
+  textSize(16);
+
+  text(
+    "TRY AGAIN!",
+    795,
+    88
+  );
+
+  pop();
+}
+  drawBuildingCorrectPopup();
 
   if (buildingCompleted) {
 
@@ -2833,36 +2932,47 @@ function drawBuildingCorrectPopup() {
     millis() - buildingCorrectPopupStart >
     buildingCorrectPopupDuration
   ) {
+
     buildingCorrectPopup = false;
     return;
   }
 
+
   push();
 
-  rectMode(CORNER);
-
+  // Speech bubble
   fill("white");
   stroke("#4A90C2");
-  strokeWeight(4);
+  strokeWeight(3);
 
-  rect(
-    width / 2 - 150,
-    235,
-    300,
-    55,
-    10
+    rect(
+    720,
+    65,
+    150,
+    45,
+    8
   );
 
+  // Pointer coming out of RIGHT side
+  // and pointing toward Yeti
+  triangle(
+    870, 75,
+    895, 88,
+    870, 100
+  );
+
+
+  // Comment
   noStroke();
   fill("#17324D");
 
   textAlign(CENTER, CENTER);
-  textSize(22);
+  textSize(17);
 
   text(
     "CORRECT!",
-    width / 2,
-    262
+    795,
+    88
   );
 
   pop();
