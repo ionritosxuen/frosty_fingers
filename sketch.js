@@ -45,6 +45,10 @@ let popupStartTime = 0;
 let popupDuration = 2000;
 let showPopup = false;
 
+//td background
+let towerDefenseMapImage;
+let towerDefenseTreesImage;
+
 //coords of shapes in shape sort game
 const shapeSortSpawnPositions = [
   { x: 453, y: 122 },
@@ -72,6 +76,47 @@ let webcam = null;
 let webcamEnabled = false;
 
 let webcamReady = false;
+
+
+// MediaPipe
+let handLandmarker = null;
+
+let handTrackingReady = false;
+
+let handLandmarks = [];
+
+let lastVideoTime = -1;
+
+let handTrackingBusy = false;
+
+// -------------------------
+// PINCH DETECTION
+// -------------------------
+
+let indexPinching = false;
+let middlePinching = false;
+let ringPinching = false;
+let pinkyPinching = false;
+
+let pinchThreshold = 0.040;
+
+// Finger only needs to move this far away
+// before another pinch can register
+let pinchReleaseThreshold = 0.040;
+
+
+// -------------------------
+// ICE AGE GESTURE
+// -------------------------
+
+let iceAgeGestureActive = false;
+
+let iceAgeGestureStart = 0;
+
+// Hold open hand for 1 second
+let iceAgeHoldTime = 1000;
+
+let iceAgeGestureUsed = false;
 
 // -------------------------
 // PLAYER DATA
@@ -392,20 +437,20 @@ let tdIceAgeEffectDuration = 1200;
 
 let tdAttackSlots = [
 
-  // Left side
-  { x: 400, y: 230, enemy: null },
+  // Far left
+  { x: 420, y: 195, enemy: null },
 
   // Left-middle
-  { x: 435, y: 275, enemy: null },
+  { x: 455, y: 215, enemy: null },
 
-  // Directly in front
-  { x: 500, y: 295, enemy: null },
+  // Center
+  { x: 495, y: 225, enemy: null },
 
   // Right-middle
-  { x: 565, y: 275, enemy: null },
+  { x: 535, y: 215, enemy: null },
 
-  // Right side
-  { x: 600, y: 230, enemy: null }
+  // Far right
+  { x: 570, y: 195, enemy: null }
 
 ];
 
@@ -700,6 +745,14 @@ snowBlockImage = loadImage(
   "assets/building/snow_block.png"
 );
 
+towerDefenseMapImage = loadImage(
+  "assets/towerDefense/tower_defense_map.png"
+);
+
+towerDefenseTreesImage = loadImage(
+  "assets/towerDefense/tower_defense_trees.png"
+);
+
 }
 
 
@@ -743,7 +796,13 @@ function setup() {
 
 function draw() {
 
+  updateHandTracking();
+
   updatePlayerInput();
+
+  updatePinchDetection();
+
+  updateIceAgeGesture();
 
   updateSettingsSlidersVisibility();
 
@@ -805,12 +864,39 @@ function updatePlayerInput() {
 
   else if (playerInputMode === "hand") {
 
-    // MediaPipe will eventually update:
-    //
-    // playerPointerX
-    // playerPointerY
-    //
-    // Nothing needed here yet.
+    // Make sure a hand is actually detected
+    if (handLandmarks.length === 0) {
+      return;
+    }
+
+
+    // MediaPipe landmark 4 = thumb tip
+    let thumbTip = handLandmarks[4];
+
+
+    // Mirror X because webcam is mirrored
+    playerPointerX =
+      (1 - thumbTip.x) * width;
+
+
+    playerPointerY =
+      thumbTip.y * height;
+
+
+    // Keep pointer inside canvas
+    playerPointerX =
+      constrain(
+        playerPointerX,
+        0,
+        width
+      );
+
+    playerPointerY =
+      constrain(
+        playerPointerY,
+        0,
+        height
+      );
   }
 }
 
@@ -1021,16 +1107,16 @@ function shopScreen() {
   // // CUSTOMIZE YETI
   // // -------------------------
 
-  // drawButton(
-  //   "CUSTOMIZE YETI",
-  //   750,
-  //   600,
-  //   210,
-  //   60
-  // );
+   drawButton(
+     "CUSTOMIZE YETI",
+     750,
+     600,
+     210,
+     60
+   );
 
 
-  // drawBackButton();
+   drawBackButton();
 }
 
 
@@ -1685,6 +1771,7 @@ if (
   pop();
 }
 
+  drawHandLandmarksOnPreview();
 
   drawBackButton();
 }
@@ -1818,6 +1905,596 @@ function disableWebcam() {
   createPopup(
     "Camera turned off"
   );
+}
+
+async function initializeHandTracking() {
+
+  // Don't initialize twice
+  if (handLandmarker !== null) {
+    return;
+  }
+
+
+  try {
+
+    let vision =
+      await window.FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
+      );
+
+
+    handLandmarker =
+      await window.HandLandmarker.createFromOptions(
+        vision,
+        {
+
+          baseOptions: {
+
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+
+            delegate: "GPU"
+          },
+
+
+          runningMode: "VIDEO",
+
+          numHands: 1,
+
+          minHandDetectionConfidence: 0.5,
+
+          minHandPresenceConfidence: 0.5,
+
+          minTrackingConfidence: 0.5
+        }
+      );
+
+
+    handTrackingReady = true;
+
+
+    createPopup(
+      "Hand tracking ready!"
+    );
+
+  }
+
+  catch (error) {
+
+    console.error(
+      "MediaPipe failed:",
+      error
+    );
+
+
+    createPopup(
+      "Hand tracking failed"
+    );
+  }
+}
+
+window.addEventListener(
+  "mediapipe-ready",
+
+  function () {
+
+    initializeHandTracking();
+
+  }
+);
+
+if (
+  window.HandLandmarker &&
+  window.FilesetResolver
+) {
+
+  initializeHandTracking();
+}
+
+
+function updateHandTracking() {
+
+  if (
+    !webcamEnabled ||
+    !webcamReady ||
+    !handTrackingReady ||
+    handLandmarker === null
+  ) {
+
+    handLandmarks = [];
+
+    return;
+  }
+
+
+  let video =
+    webcam.elt;
+
+
+  // Don't process the exact same video frame twice
+  if (
+    video.currentTime ===
+    lastVideoTime
+  ) {
+
+    return;
+  }
+
+
+  lastVideoTime =
+    video.currentTime;
+
+
+  let results =
+    handLandmarker.detectForVideo(
+      video,
+      performance.now()
+    );
+
+
+  if (
+  results.landmarks &&
+  results.landmarks.length > 0
+) {
+
+  handLandmarks =
+    results.landmarks[0];
+
+  playerInputMode = "hand";
+}
+
+else {
+
+  handLandmarks = [];
+
+  playerInputMode = "mouse";
+}
+
+}
+
+function drawHandLandmarksOnPreview() {
+
+  if (
+    !webcamEnabled ||
+    !webcamReady ||
+    handLandmarks.length === 0
+  ) {
+
+    return;
+  }
+
+
+  // Same dimensions as your webcam preview
+  let previewWidth = 240;
+  let previewHeight = 135;
+
+  let centerX = width / 2;
+  let centerY = 560;
+
+
+  push();
+
+
+  // ========================================
+  // LANDMARK DOTS
+  // ========================================
+
+  noStroke();
+
+  fill("#3BA9FF");
+
+
+  for (let landmark of handLandmarks) {
+
+    // MediaPipe gives normalized coordinates:
+    // x = 0 to 1
+    // y = 0 to 1
+
+    // Mirror X because your webcam preview is mirrored
+    let x =
+      centerX +
+      (0.5 - landmark.x) *
+      previewWidth;
+
+
+    let y =
+      centerY +
+      (landmark.y - 0.5) *
+      previewHeight;
+
+
+    circle(
+      x,
+      y,
+      7
+    );
+  }
+
+
+  pop();
+}
+
+function getHandLandmarkDistance(
+  landmarkA,
+  landmarkB
+) {
+
+  let dx =
+    landmarkA.x - landmarkB.x;
+
+  let dy =
+    landmarkA.y - landmarkB.y;
+
+
+  return sqrt(
+    dx * dx +
+    dy * dy
+  );
+}
+
+function updatePinchDetection() {
+
+  // ========================================
+  // MAKE SURE HAND EXISTS
+  // ========================================
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+
+    indexPinching = false;
+    middlePinching = false;
+    ringPinching = false;
+    pinkyPinching = false;
+
+    return;
+  }
+
+
+  // ========================================
+  // FINGERTIP LANDMARKS
+  // ========================================
+
+  let thumbTip =
+    handLandmarks[4];
+
+  let indexTip =
+    handLandmarks[8];
+
+  let middleTip =
+    handLandmarks[12];
+
+  let ringTip =
+    handLandmarks[16];
+
+  let pinkyTip =
+    handLandmarks[20];
+
+
+  // ========================================
+  // DISTANCES FROM THUMB
+  // ========================================
+
+  let indexDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      indexTip
+    );
+
+  let middleDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      middleTip
+    );
+
+  let ringDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      ringTip
+    );
+
+  let pinkyDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      pinkyTip
+    );
+
+
+  // ========================================
+  // WHICH FINGERS ARE CURRENTLY PINCHING?
+  // ========================================
+
+  let indexNow =
+    indexDistance < pinchThreshold;
+
+  let middleNow =
+    middleDistance < pinchThreshold;
+
+  let ringNow =
+    ringDistance < pinchThreshold;
+
+  let pinkyNow =
+    pinkyDistance < pinchThreshold;
+
+
+  // ========================================
+  // INDEX PINCH
+  // ========================================
+
+  if (
+    indexNow &&
+    !indexPinching
+  ) {
+
+    indexPinching = true;
+
+    if (canUseHandAttack()) {
+
+      useIndexAttack();
+    }
+  }
+
+  else if (
+  indexDistance >
+  pinchReleaseThreshold
+) {
+
+  indexPinching = false;
+}
+
+
+  // ========================================
+  // MIDDLE PINCH
+  // ========================================
+
+  if (
+    middleNow &&
+    !middlePinching
+  ) {
+
+    middlePinching = true;
+
+    if (canUseHandAttack()) {
+
+      useMiddleAttack();
+    }
+  }
+
+  else if (
+  middleDistance >
+  pinchReleaseThreshold
+) {
+
+  middlePinching = false;
+}
+
+
+  // ========================================
+  // RING PINCH
+  // ========================================
+
+  if (
+    ringNow &&
+    !ringPinching
+  ) {
+
+    ringPinching = true;
+
+    if (canUseHandAttack()) {
+
+      useRingAttack();
+    }
+  }
+
+  else if (
+  ringDistance >
+  pinchReleaseThreshold
+) {
+
+  ringPinching = false;
+}
+
+
+  // ========================================
+  // PINKY PINCH
+  // ========================================
+
+  if (
+    pinkyNow &&
+    !pinkyPinching
+  ) {
+
+    pinkyPinching = true;
+
+    if (canUseHandAttack()) {
+
+      usePinkyAttack();
+    }
+  }
+
+  else if (
+  pinkyDistance >
+  pinchReleaseThreshold
+) {
+
+  pinkyPinching = false;
+}
+}
+
+function canUseHandAttack() {
+
+  return (
+    screen === "towerDefense" &&
+    !tdPaused &&
+    !tdGameOver &&
+    !tdVictory
+  );
+}
+
+function updateIceAgeGesture() {
+
+  // ========================================
+  // REQUIRE HAND
+  // ========================================
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+
+    iceAgeGestureActive = false;
+
+    return;
+  }
+
+
+  // Only care about this gesture
+  // during Tower Defense
+  if (
+    screen !== "towerDefense" ||
+    tdPaused ||
+    tdGameOver ||
+    tdVictory
+  ) {
+
+    iceAgeGestureActive = false;
+
+    return;
+  }
+
+
+  let thumbTip =
+    handLandmarks[4];
+
+  let indexTip =
+    handLandmarks[8];
+
+  let middleTip =
+    handLandmarks[12];
+
+  let ringTip =
+    handLandmarks[16];
+
+  let pinkyTip =
+    handLandmarks[20];
+
+
+  // ========================================
+  // DISTANCES FROM THUMB
+  // ========================================
+
+  let indexDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      indexTip
+    );
+
+  let middleDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      middleTip
+    );
+
+  let ringDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      ringTip
+    );
+
+  let pinkyDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      pinkyTip
+    );
+
+
+  // ========================================
+  // OPEN HAND
+  // ========================================
+
+  let openThreshold = 0.15;
+
+
+  let handIsOpen =
+    indexDistance > openThreshold &&
+    middleDistance > openThreshold &&
+    ringDistance > openThreshold &&
+    pinkyDistance > openThreshold;
+
+
+  // ========================================
+  // START HOLD
+  // ========================================
+
+  if (
+    handIsOpen &&
+    !iceAgeGestureActive
+  ) {
+
+    iceAgeGestureActive = true;
+
+    iceAgeGestureStart =
+      millis();
+  }
+
+
+  // ========================================
+  // KEEP HOLDING
+  // ========================================
+
+  else if (
+    handIsOpen &&
+    iceAgeGestureActive
+  ) {
+
+    if (
+      millis() - iceAgeGestureStart
+      >= iceAgeHoldTime
+    ) {
+
+      // Only activate if charged
+      if (
+  handIsOpen &&
+  iceAgeGestureActive &&
+  !iceAgeGestureUsed
+) {
+
+  if (
+    millis() - iceAgeGestureStart
+    >= iceAgeHoldTime
+  ) {
+
+    if (
+      tdIceAgeCharge >=
+      tdIceAgeKillsNeeded
+    ) {
+
+      useIceAge();
+
+      iceAgeGestureUsed = true;
+    }
+  }
+}
+
+
+      // Prevent repeatedly firing
+      // while hand stays open
+      iceAgeGestureUsed = true;
+    }
+  }
+
+
+  // ========================================
+  // HAND CLOSED AGAIN
+  // ========================================
+
+  else {
+
+  iceAgeGestureActive = false;
+
+  iceAgeGestureUsed = false;
+}
 }
 
 // ============================================================
@@ -3618,6 +4295,49 @@ class TDTowerEnemy {
   }
 }
 
+function drawTowerDefenseBackground() {
+
+  if (!towerDefenseMapImage) {
+    background("#BCE9FF");
+    return;
+  }
+
+  push();
+
+  imageMode(CORNER);
+
+  image(
+    towerDefenseMapImage,
+    0,
+    0,
+    width,
+    height
+  );
+
+  pop();
+}
+
+function drawTowerDefenseForeground() {
+
+  if (!towerDefenseTreesImage) {
+    return;
+  }
+
+  push();
+
+  imageMode(CORNER);
+
+  image(
+    towerDefenseTreesImage,
+    0,
+    0,
+    width,
+    height
+  );
+
+  pop();
+}
+
 function drawTowerDefenseYetiHealth() {
 
   let x = 350;
@@ -3737,27 +4457,160 @@ function drawTowerDefenseYetiHealth() {
 }
 
 // ============================================================
-// TOWER DEFENSE PATHS
+// TOWER DEFENSE MOVEMENT PATHS
 // ============================================================
 
+function drawTowerDefenseMouseCoordinates() {
 
-// -------------------------
-// BOTTOM PATH
-// -------------------------
+  push();
 
-const tdBottomPath = [
-  { x: 500, y: 720 }, { x: 500, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
-];
+  // Small box in bottom-center
+  let boxX = 430;
+  let boxY = 645;
+  let boxWidth = 140;
+  let boxHeight = 40;
+
+  fill("white");
+  stroke("#17324D");
+  strokeWeight(3);
+
+  rect(
+    boxX,
+    boxY,
+    boxWidth,
+    boxHeight
+  );
+
+  noStroke();
+  fill("#17324D");
+
+  textAlign(CENTER, CENTER);
+  textSize(16);
+
+  text(
+    "X: " + round(mouseX) +
+    "  Y: " + round(mouseY),
+
+    boxX + boxWidth / 2,
+    boxY + boxHeight / 2
+  );
+
+  pop();
+}
+
+// ============================================================
+// LEFT PATH
+// ============================================================
 
 const tdLeftPath = [
-  { x: -30, y: 500 }, { x: 300, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
+
+  // Enter from left
+  { x: -40, y: 645 },
+  { x: 65, y: 645 },
+
+  // Curve upward
+  { x: 145, y: 550 },
+  { x: 125, y: 475 },
+
+  // Left loop
+  { x: 95, y: 415 },
+  { x: 90, y: 366 },
+  { x: 115, y: 330 },
+  { x: 165, y: 350 },
+  { x: 205, y: 400 },
+  { x: 227, y: 430 },
+
+  // Bottom of loop
+  { x: 275, y: 435 },
+  { x: 325, y: 415 },
+  { x: 347, y: 350 },
+
+  // Head back upward
+  { x: 341, y: 250 },
+  { x: 370, y: 205 },
+
+  // Merge near Yeti
+  { x: 420, y: 195 },
+  { x: 455, y: 195 },
+  { x: 495, y: 185 }
+
 ];
 
+
+// ============================================================
+// BOTTOM / CENTER PATH
+// ============================================================
+
+const tdBottomPath = [
+
+  // Spawn below screen
+  { x: 325, y: 740 },
+
+  // Follow road upward/right
+  { x: 310, y: 685 },
+  { x: 300, y: 640 },
+  { x: 315, y: 580 },
+  { x: 355, y: 557 },
+  { x: 450, y: 545 },
+
+  // Road begins curving upward
+  { x: 510, y: 500 },
+  { x: 540, y: 455 },
+  { x: 547, y: 410 },
+
+  // Follow central curve
+  { x: 520, y: 350 },
+  { x: 495, y: 315 },
+  { x: 470, y: 285 },
+  { x: 470, y: 245 },
+
+  // Merge near Yeti
+  { x: 475, y: 215 },
+  { x: 485, y: 195 },
+  { x: 495, y: 185 }
+
+];
+
+
+// ============================================================
+// RIGHT PATH
+// ============================================================
+
 const tdRightPath = [
-  { x: 1030, y: 500 }, { x: 700, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
+
+  // Spawn from bottom-right road
+  { x: 875, y: 740 },
+  { x: 885, y: 690 },
+  { x: 890, y: 640 },
+
+  // Bridge
+  { x: 865, y: 585 },
+  { x: 825, y: 525 },
+
+  // Road turns left
+  { x: 810, y: 478 },
+  { x: 765, y: 465 },
+  { x: 700, y: 455 },
+
+  // Begin climbing right curve
+  { x: 660, y: 430 },
+  { x: 665, y: 388 },
+  { x: 685, y: 345 },
+
+  // Upper-right bend
+  { x: 700, y: 315 },
+  { x: 707, y: 272 },
+  { x: 676, y: 230 },
+
+  // Turn toward Yeti
+  { x: 660, y: 192 },
+  { x: 630, y: 200 },
+  { x: 565, y: 232 },
+  { x: 535, y: 200 },
+
+  // Yeti
+  { x: 495, y: 185 }
+
 ];
 
 function drawTowerDefensePauseOverlay() {
@@ -4328,7 +5181,10 @@ function updateTowerDefenseWave() {
 
 function towerDefenseScreen() {
 
-  background("#BCE9FF");
+  drawTowerDefenseBackground();
+
+  //used to map paths
+  //drawTowerDefensePaths();
 
   if (tdGameOver) {
 
@@ -4346,41 +5202,9 @@ function towerDefenseScreen() {
   }
 
   // ========================================
-  // CAVE / YETI HOME
-  // ========================================
-
-  fill("#A9A9A9");
-  stroke("#555555");
-  strokeWeight(5);
-
-  rect(
-    400,
-    20,
-    200,
-    130,
-    30
-  );
-
-
-  // Cave entrance
-  fill("#333333");
-
-  arc(
-    500,
-    150,
-    110,
-    130,
-    PI,
-    TWO_PI
-  );
-
-  drawIceAgeMeter();
-
-  // ========================================
   // PATHS
   // ========================================
 
-  drawTowerDefensePaths();
 
 
   if (!tdPaused) {
@@ -4403,11 +5227,18 @@ function towerDefenseScreen() {
   // ========================================
 
   drawYeti(
-    500,
-    190,
+    495,
+    139,
     3
   );
 
+  // ========================================
+  // FOREGROUND TREES
+  // ========================================
+
+  drawTowerDefenseForeground();
+
+  drawIceAgeMeter();
 
   // ========================================
   // ROUND DISPLAY
@@ -4515,47 +5346,93 @@ drawTowerDefenseYetiHealth();
   drawPlayerPointer();
 
   drawTowerDefensePauseOverlay()
+
+  //used for path drawing
+  //drawTowerDefenseMouseCoordinates();
 }
 
 function drawPlayerPointer() {
 
-  // Don't show our custom pointer
-  // while we're testing with mouse
-  if (playerInputMode === "mouse") {
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
     return;
   }
 
 
   push();
 
+  rectMode(CENTER);
 
-  // Outer pixel targeting box
+
+  // ========================================
+  // OUTER TARGET
+  // ========================================
+
   noFill();
 
   stroke("white");
   strokeWeight(4);
 
-  rectMode(CENTER);
+  rect(
+    playerPointerX,
+    playerPointerY,
+    36,
+    36
+  );
+
+
+  // ========================================
+  // INNER TARGET
+  // ========================================
+
+  stroke("#3BA9FF");
+  strokeWeight(3);
 
   rect(
     playerPointerX,
     playerPointerY,
-    30,
-    30
+    22,
+    22
   );
 
 
-  // Center point
-  fill("#3BA9FF");
+  // ========================================
+  // CENTER
+  // ========================================
 
   noStroke();
 
+if (
+  indexPinching ||
+  middlePinching ||
+  ringPinching ||
+  pinkyPinching
+) {
+
+  fill("#FFFFFF");
+
   rect(
-    playerPointerX - 3,
-    playerPointerY - 3,
+    playerPointerX,
+    playerPointerY,
+    12,
+    12
+  );
+
+}
+
+else {
+
+  fill("#3BA9FF");
+
+  rect(
+    playerPointerX,
+    playerPointerY,
     6,
     6
   );
+}
 
 
   pop();
@@ -5217,7 +6094,7 @@ function drawIceAgeMeter() {
   ) {
 
     text(
-      "ICE AGE READY! - PRESS 5",
+      "ICE AGE READY! - OPEN HAND",
       x + barWidth / 2,
       y - 18
     );
@@ -5544,16 +6421,64 @@ function drawTowerDefenseAttackEffect() {
   pop();
 }
 
+//in use for positioning
 function drawTowerDefensePaths() {
+
+  drawDebugTDPath(
+    tdLeftPath,
+    "#FF0000"
+  );
+
+  drawDebugTDPath(
+    tdBottomPath,
+    "#00AA00"
+  );
+
+  drawDebugTDPath(
+    tdRightPath,
+    "#0066FF"
+  );
+}
+
+function drawDebugTDPath(path, pathColor) {
+
   push();
-  stroke("#D9C29C");
-  strokeWeight(80);
+
   noFill();
-  line(500, 700, 500, 300);
-  line(0, 500, 300, 500);
-  line(300, 500, 500, 300);
-  line(1000, 500, 700, 500);
-  line(700, 500, 500, 300);
+
+  stroke(pathColor);
+  strokeWeight(4);
+
+
+  // Connect all points
+  beginShape();
+
+  for (let point of path) {
+
+    vertex(
+      point.x,
+      point.y
+    );
+  }
+
+  endShape();
+
+
+  // Draw individual waypoints
+  fill(pathColor);
+  noStroke();
+
+
+  for (let point of path) {
+
+    circle(
+      point.x,
+      point.y,
+      10
+    );
+  }
+
+
   pop();
 }
 
@@ -5961,7 +6886,19 @@ function mousePressed() {
 
   startMusic();
 
+ /* // TD path coordinate helper
+if (
+  screen === "towerDefense" &&
+  keyIsDown(SHIFT)
+) {
 
+  console.log(
+    `{ x: ${round(mouseX)}, y: ${round(mouseY)} },`
+  );
+
+  return;
+}
+*/
   // ==========================================================
   // SHAPE SORT
   // ==========================================================
