@@ -44,6 +44,10 @@ let popupStartTime = 0;
 let popupDuration = 2000;
 let showPopup = false;
 
+//td background
+let towerDefenseMapImage;
+let towerDefenseTreesImage;
+
 //coords of shapes in shape sort game
 const shapeSortSpawnPositions = [
   { x: 453, y: 122 },
@@ -428,20 +432,20 @@ let tdIceAgeEffectDuration = 1200;
 
 let tdAttackSlots = [
 
-  // Left side
-  { x: 400, y: 230, enemy: null },
+  // Far left
+  { x: 420, y: 195, enemy: null },
 
   // Left-middle
-  { x: 435, y: 275, enemy: null },
+  { x: 455, y: 215, enemy: null },
 
-  // Directly in front
-  { x: 500, y: 295, enemy: null },
+  // Center
+  { x: 495, y: 225, enemy: null },
 
   // Right-middle
-  { x: 565, y: 275, enemy: null },
+  { x: 535, y: 215, enemy: null },
 
-  // Right side
-  { x: 600, y: 230, enemy: null }
+  // Far right
+  { x: 570, y: 195, enemy: null }
 
 ];
 
@@ -661,6 +665,14 @@ cosmetics[5].sprite = superheroCapeImage;
 cosmetics[6].sprite = goldenCrownImage;
 cosmetics[7].sprite = iceCrownImage;
 cosmetics[8].sprite = dragonWingsImage;
+
+towerDefenseMapImage = loadImage(
+  "assets/towerDefense/tower_defense_map.png"
+);
+
+towerDefenseTreesImage = loadImage(
+  "assets/towerDefense/tower_defense_trees.png"
+);
 
 }
 
@@ -3150,6 +3162,49 @@ class TDTowerEnemy {
   }
 }
 
+function drawTowerDefenseBackground() {
+
+  if (!towerDefenseMapImage) {
+    background("#BCE9FF");
+    return;
+  }
+
+  push();
+
+  imageMode(CORNER);
+
+  image(
+    towerDefenseMapImage,
+    0,
+    0,
+    width,
+    height
+  );
+
+  pop();
+}
+
+function drawTowerDefenseForeground() {
+
+  if (!towerDefenseTreesImage) {
+    return;
+  }
+
+  push();
+
+  imageMode(CORNER);
+
+  image(
+    towerDefenseTreesImage,
+    0,
+    0,
+    width,
+    height
+  );
+
+  pop();
+}
+
 function drawTowerDefenseYetiHealth() {
 
   let x = 350;
@@ -3269,27 +3324,160 @@ function drawTowerDefenseYetiHealth() {
 }
 
 // ============================================================
-// TOWER DEFENSE PATHS
+// TOWER DEFENSE MOVEMENT PATHS
 // ============================================================
 
+function drawTowerDefenseMouseCoordinates() {
 
-// -------------------------
-// BOTTOM PATH
-// -------------------------
+  push();
 
-const tdBottomPath = [
-  { x: 500, y: 720 }, { x: 500, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
-];
+  // Small box in bottom-center
+  let boxX = 430;
+  let boxY = 645;
+  let boxWidth = 140;
+  let boxHeight = 40;
+
+  fill("white");
+  stroke("#17324D");
+  strokeWeight(3);
+
+  rect(
+    boxX,
+    boxY,
+    boxWidth,
+    boxHeight
+  );
+
+  noStroke();
+  fill("#17324D");
+
+  textAlign(CENTER, CENTER);
+  textSize(16);
+
+  text(
+    "X: " + round(mouseX) +
+    "  Y: " + round(mouseY),
+
+    boxX + boxWidth / 2,
+    boxY + boxHeight / 2
+  );
+
+  pop();
+}
+
+// ============================================================
+// LEFT PATH
+// ============================================================
 
 const tdLeftPath = [
-  { x: -30, y: 500 }, { x: 300, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
+
+  // Enter from left
+  { x: -40, y: 645 },
+  { x: 65, y: 645 },
+
+  // Curve upward
+  { x: 145, y: 550 },
+  { x: 125, y: 475 },
+
+  // Left loop
+  { x: 95, y: 415 },
+  { x: 90, y: 366 },
+  { x: 115, y: 330 },
+  { x: 165, y: 350 },
+  { x: 205, y: 400 },
+  { x: 227, y: 430 },
+
+  // Bottom of loop
+  { x: 275, y: 435 },
+  { x: 325, y: 415 },
+  { x: 347, y: 350 },
+
+  // Head back upward
+  { x: 341, y: 250 },
+  { x: 370, y: 205 },
+
+  // Merge near Yeti
+  { x: 420, y: 195 },
+  { x: 455, y: 195 },
+  { x: 495, y: 185 }
+
 ];
 
+
+// ============================================================
+// BOTTOM / CENTER PATH
+// ============================================================
+
+const tdBottomPath = [
+
+  // Spawn below screen
+  { x: 325, y: 740 },
+
+  // Follow road upward/right
+  { x: 310, y: 685 },
+  { x: 300, y: 640 },
+  { x: 315, y: 580 },
+  { x: 355, y: 557 },
+  { x: 450, y: 545 },
+
+  // Road begins curving upward
+  { x: 510, y: 500 },
+  { x: 540, y: 455 },
+  { x: 547, y: 410 },
+
+  // Follow central curve
+  { x: 520, y: 350 },
+  { x: 495, y: 315 },
+  { x: 470, y: 285 },
+  { x: 470, y: 245 },
+
+  // Merge near Yeti
+  { x: 475, y: 215 },
+  { x: 485, y: 195 },
+  { x: 495, y: 185 }
+
+];
+
+
+// ============================================================
+// RIGHT PATH
+// ============================================================
+
 const tdRightPath = [
-  { x: 1030, y: 500 }, { x: 700, y: 500 },
-  { x: 500, y: 300 }, { x: 500, y: 230 }
+
+  // Spawn from bottom-right road
+  { x: 875, y: 740 },
+  { x: 885, y: 690 },
+  { x: 890, y: 640 },
+
+  // Bridge
+  { x: 865, y: 585 },
+  { x: 825, y: 525 },
+
+  // Road turns left
+  { x: 810, y: 478 },
+  { x: 765, y: 465 },
+  { x: 700, y: 455 },
+
+  // Begin climbing right curve
+  { x: 660, y: 430 },
+  { x: 665, y: 388 },
+  { x: 685, y: 345 },
+
+  // Upper-right bend
+  { x: 700, y: 315 },
+  { x: 707, y: 272 },
+  { x: 676, y: 230 },
+
+  // Turn toward Yeti
+  { x: 660, y: 192 },
+  { x: 630, y: 200 },
+  { x: 565, y: 232 },
+  { x: 535, y: 200 },
+
+  // Yeti
+  { x: 495, y: 185 }
+
 ];
 
 function drawTowerDefensePauseOverlay() {
@@ -3860,7 +4048,10 @@ function updateTowerDefenseWave() {
 
 function towerDefenseScreen() {
 
-  background("#BCE9FF");
+  drawTowerDefenseBackground();
+
+  //used to map paths
+  //drawTowerDefensePaths();
 
   if (tdGameOver) {
 
@@ -3878,41 +4069,9 @@ function towerDefenseScreen() {
   }
 
   // ========================================
-  // CAVE / YETI HOME
-  // ========================================
-
-  fill("#A9A9A9");
-  stroke("#555555");
-  strokeWeight(5);
-
-  rect(
-    400,
-    20,
-    200,
-    130,
-    30
-  );
-
-
-  // Cave entrance
-  fill("#333333");
-
-  arc(
-    500,
-    150,
-    110,
-    130,
-    PI,
-    TWO_PI
-  );
-
-  drawIceAgeMeter();
-
-  // ========================================
   // PATHS
   // ========================================
 
-  drawTowerDefensePaths();
 
 
   if (!tdPaused) {
@@ -3935,11 +4094,18 @@ function towerDefenseScreen() {
   // ========================================
 
   drawYeti(
-    500,
-    190,
+    495,
+    139,
     3
   );
 
+  // ========================================
+  // FOREGROUND TREES
+  // ========================================
+
+  drawTowerDefenseForeground();
+
+  drawIceAgeMeter();
 
   // ========================================
   // ROUND DISPLAY
@@ -4047,6 +4213,9 @@ drawTowerDefenseYetiHealth();
   drawPlayerPointer();
 
   drawTowerDefensePauseOverlay()
+
+  //used for path drawing
+  //drawTowerDefenseMouseCoordinates();
 }
 
 function drawPlayerPointer() {
@@ -5119,16 +5288,64 @@ function drawTowerDefenseAttackEffect() {
   pop();
 }
 
+//in use for positioning
 function drawTowerDefensePaths() {
+
+  drawDebugTDPath(
+    tdLeftPath,
+    "#FF0000"
+  );
+
+  drawDebugTDPath(
+    tdBottomPath,
+    "#00AA00"
+  );
+
+  drawDebugTDPath(
+    tdRightPath,
+    "#0066FF"
+  );
+}
+
+function drawDebugTDPath(path, pathColor) {
+
   push();
-  stroke("#D9C29C");
-  strokeWeight(80);
+
   noFill();
-  line(500, 700, 500, 300);
-  line(0, 500, 300, 500);
-  line(300, 500, 500, 300);
-  line(1000, 500, 700, 500);
-  line(700, 500, 500, 300);
+
+  stroke(pathColor);
+  strokeWeight(4);
+
+
+  // Connect all points
+  beginShape();
+
+  for (let point of path) {
+
+    vertex(
+      point.x,
+      point.y
+    );
+  }
+
+  endShape();
+
+
+  // Draw individual waypoints
+  fill(pathColor);
+  noStroke();
+
+
+  for (let point of path) {
+
+    circle(
+      point.x,
+      point.y,
+      10
+    );
+  }
+
+
   pop();
 }
 
@@ -5536,7 +5753,19 @@ function mousePressed() {
 
   startMusic();
 
+ /* // TD path coordinate helper
+if (
+  screen === "towerDefense" &&
+  keyIsDown(SHIFT)
+) {
 
+  console.log(
+    `{ x: ${round(mouseX)}, y: ${round(mouseY)} },`
+  );
+
+  return;
+}
+*/
   // ==========================================================
   // SHAPE SORT
   // ==========================================================
