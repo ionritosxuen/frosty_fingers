@@ -4,6 +4,7 @@
 // ============================================================
 
 
+
 // ============================================================
 // GLOBAL VARIABLES
 // ============================================================
@@ -215,6 +216,10 @@ let cosmetics = [
 
 let shopBackground;
 let shopStand;
+let theGOAT;
+let normalBoxImage;
+let epicBoxImage;
+let legendaryBoxImage;
 
 // -------------------------
 // ICEBOX OPENING
@@ -587,6 +592,22 @@ function preload() {
     "assets/item/shopStand.png"
   );
 
+  normalBoxImage = loadImage(
+    "assets/item/normalBox.png"
+  );
+
+  epicBoxImage = loadImage(
+    "assets/item/epicBox.png"
+  );
+
+  legendaryBoxImage = loadImage(
+    "assets/item/legendaryBox.png"
+  );
+
+  theGOAT = loadImage(
+    "assets/goat/goat.png"
+  );
+
   shapeSortClickSound = loadSound(
     "assets/audio/shape_sort_click.mp3"
   );
@@ -883,14 +904,54 @@ function shopScreen() {
     push();
     imageMode(CORNER);
     image(shopBackground, 0, 0, width, height);
+
+    imageMode(CENTER);
+    const goatVerticalOffset =
+      Math.floor(millis() / 500) % 2 === 0 ? 0 : -20;
+    image(
+      theGOAT,
+      500.01226711273193,
+      386.01226711273193 + goatVerticalOffset,
+      theGOAT.width * 7,
+      theGOAT.height * 7
+    );
+
+    imageMode(CORNER);
     image(shopStand, 0, 0, width, height);
-    imagemode(CENTER);
+
+    imageMode(CENTER);
+    image(
+      normalBoxImage,
+      507.01226711273193,
+      369.01226711273193,
+      normalBoxImage.width * 7,
+      normalBoxImage.height * 7
+    );
+    image(
+      epicBoxImage,
+      498.01226711273193,
+      369.01226711273193,
+      epicBoxImage.width * 7,
+      epicBoxImage.height * 7
+    );
+    image(
+      legendaryBoxImage,
+      487.0122671127319,
+      369.01226711273193,
+      legendaryBoxImage.width * 7,
+      legendaryBoxImage.height * 7
+    );
     pop();
   } else {
     background("#BCE9FF");
   }
 
-  drawTitle("SHOP");
+  drawButton("NORMAL BOX\n50 GEMS", 175, 550, 200, 55);
+  drawButton("EPIC BOX\n200 GEMS", 388, 550, 200, 55);
+  drawButton("LEGENDARY BOX\n500 GEMS", 609, 550, 200, 55);
+  drawButton("HOME", 30, 30, 130, 55);
+  drawButton("INVENTORY", 780, 620, 180, 55);
+
 
 
   // -------------------------
@@ -902,6 +963,8 @@ function shopScreen() {
   textAlign(RIGHT, CENTER);
 
   textSize(25);
+
+  
 
   // text(
   //   "GEMS: " + gems,
@@ -6280,14 +6343,15 @@ else if (
 
   else if (screen === "shop") {
 
+    printMouseCoordinates();
 
     // NORMAL ICEBOX
     if (
       insideButton(
-        300,
-        170,
-        400,
-        70
+        175,
+        550,
+        200,
+        55
       )
     ) {
 
@@ -6301,10 +6365,10 @@ else if (
     // EPIC ICEBOX
     else if (
       insideButton(
-        300,
-        270,
-        400,
-        70
+        388,
+        550,
+        200,
+        55
       )
     ) {
 
@@ -6318,10 +6382,10 @@ else if (
     // LEGENDARY ICEBOX
     else if (
       insideButton(
-        300,
-        370,
-        400,
-        70
+        609,
+        550,
+        200,
+        55
       )
     ) {
 
@@ -6349,10 +6413,10 @@ else if (
     // CUSTOMIZE YETI
     else if (
       insideButton(
-        750,
-        600,
-        210,
-        60
+        780,
+        620,
+        180,
+        55
       )
     ) {
 
