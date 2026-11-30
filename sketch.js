@@ -284,6 +284,7 @@ let maxSwitches = 25;
 
 //variable for the background image
 let mainScreenBackground;
+let settingsBackground;
 
 // -------------------------
 // AUDIO SETTINGS
@@ -690,6 +691,10 @@ function preload() {
 
   shopBackground = loadImage(
     "assets/yeti/shopBackground.png"
+  );
+
+  settingsBackground = loadImage(
+    "assets/yeti/settingPage.jpg"
   );
 
   shopStand = loadImage(
@@ -1730,7 +1735,12 @@ drawEquippedCosmetic(
 
 function settingsScreen() {
 
-  background("#BCE9FF");
+  if (settingsBackground) {
+    imageMode(CORNER);
+    image(settingsBackground, 0, 0, width, height);
+  } else {
+    background("#BCE9FF");
+  }
 
   drawTitle("SETTINGS");
 
@@ -1744,26 +1754,26 @@ function settingsScreen() {
 
   text(
     "Music",
-    300,
-    250
+    220,
+    200
   );
 
   text(
     `${Math.round(musicVolume * 100)}%`,
-    825,
-    250
+    745,
+    200
   );
 
   text(
     "Sound + FX",
-    300,
-    320
+    220,
+    280
   );
 
   text(
     `${Math.round(effectsVolume * 100)}%`,
-    825,
-    320
+    745,
+    280
   );
 
   // ========================================
@@ -1772,8 +1782,8 @@ function settingsScreen() {
 
 text(
   "Webcam",
-  300,
-  390
+  220,
+  360
 );
 
 
@@ -1783,7 +1793,7 @@ if (!webcamEnabled) {
   drawButton(
     "ENABLE CAMERA",
     550,
-    360,
+    340,
     240,
     55
   );
@@ -1817,7 +1827,7 @@ if (!webcamEnabled) {
   text(
     "Camera is off",
     width / 2,
-    450
+    430
   );
 
 }
@@ -1829,7 +1839,7 @@ else if (!webcamReady) {
   text(
     "Waiting for camera...",
     width / 2,
-    450
+    430
   );
 
 }
@@ -1841,7 +1851,7 @@ else {
   text(
     "Camera connected",
     width / 2,
-    450
+    430
   );
 }
 
@@ -1933,8 +1943,8 @@ function updateSettingsSlidersVisibility() {
     musicSlider.show();
     effectsSlider.show();
 
-    positionSliderAtCanvasCoordinate(musicSlider, 480, 250, 300);
-    positionSliderAtCanvasCoordinate(effectsSlider, 480, 320, 300);
+    positionSliderAtCanvasCoordinate(musicSlider, 400, 230, 300);
+    positionSliderAtCanvasCoordinate(effectsSlider, 400, 300, 300);
   } else {
     musicSlider.hide();
     effectsSlider.hide();
