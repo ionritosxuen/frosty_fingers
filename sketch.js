@@ -310,6 +310,31 @@ let tdEnemies = [];
 let tdInitialized = false;
 let tdPaused = false;
 let tdPauseStartTime = 0;
+// -------------------------
+// TOWER DEFENSE ENEMY SPRITES
+// -------------------------
+
+let tdEnemySprites = {
+  goblin: {
+    left: null,
+    right: null
+  },
+
+  slime: {
+    left: null,
+    right: null
+  },
+
+  spirit: {
+    left: null,
+    right: null
+  },
+
+  wraith: {
+    left: null,
+    right: null
+  }
+};
 
 // ============================================================
 // PLAYER INPUT
@@ -365,6 +390,11 @@ let tdVictoryRewardGiven = false;
 
 let tdVictoryGemReward = 100;
 
+let tdSwordSprite;
+let tdIceSpikeSprite;
+let tdLightningSprite;
+let tdTornadoSprite;
+
 // ============================================================
 // TOWER DEFENSE ENEMY TYPES
 // ============================================================
@@ -402,6 +432,8 @@ const tdEnemyTypes = {
     speed: 1.8,
     color: "#555577"
   }
+
+  
 
 };
 
@@ -460,6 +492,7 @@ let tdAttackSlots = [
 
 //background image
 let shapeSortBackground;
+let gamesBackground;
 
 let shapeSortShapes = [];
 let shapeSortDragging = null;
@@ -670,6 +703,10 @@ function preload() {
     "assets/yeti/yeti_sheet.png"
   );
 
+  gamesBackground = loadImage(
+    "assets/yeti/Games Background (FF).png"
+  );
+
 
 
   // cosmetics
@@ -716,6 +753,62 @@ function preload() {
   shapeSortBackground = loadImage(
     "assets/yeti/sortgame.jpg"
   );
+
+  // GOBLIN
+tdEnemySprites.goblin.left = loadImage(
+  "assets/yeti/goblin_left.png"
+);
+
+tdEnemySprites.goblin.right = loadImage(
+  "assets/yeti/goblin_right.png"
+);
+
+
+// SLIME
+tdEnemySprites.slime.left = loadImage(
+  "assets/yeti/slime_left.png"
+);
+
+tdEnemySprites.slime.right = loadImage(
+  "assets/yeti/slime_right.png"
+);
+
+
+// SPIRIT
+tdEnemySprites.spirit.left = loadImage(
+  "assets/yeti/spirit_left.png"
+);
+
+tdEnemySprites.spirit.right = loadImage(
+  "assets/yeti/spirit_right.png"
+);
+
+
+// WRAITH
+tdEnemySprites.wraith.left = loadImage(
+  "assets/yeti/wraith_left.png"
+);
+
+tdEnemySprites.wraith.right = loadImage(
+  "assets/yeti/wraith_right.png"
+);
+
+// ATTACKS
+tdSwordSprite = loadImage(
+  "assets/yeti/sword.png"
+);
+
+tdIceSpikeSprite = loadImage(
+  "assets/yeti/ice_spike.png"
+);
+
+tdLightningSprite = loadImage(
+  "assets/yeti/lightning.png"
+);
+
+tdTornadoSprite = loadImage(
+  "assets/yeti/tornado.gif"
+);
 
 // connect images to cosmetics
 // connect images to cosmetics
@@ -943,37 +1036,42 @@ function titleScreen() {
 
 function gamesScreen() {
 
-  background("#BCE9FF");
+  // Draw background
+  if (gamesBackground) {
+    push();
+    imageMode(CORNER);
+    image(gamesBackground, 0, 0, width, height);
+    pop();
+  } else {
+    background("#BCE9FF");
+  }
 
-  drawTitle("GAMES");
-
+  // GAME BUTTONS
+  // Moved lower on the screen
 
   drawButton(
     "SHAPE SORT",
-    350,
-    200,
-    300,
-    70
+    95,
+    130,
+    220,
+    55
   );
-
 
   drawButton(
     "BUILDING BLOCKS",
-    350,
-    300,
-    300,
-    70
+    395,
+    130,
+    220,
+    55
   );
-
 
   drawButton(
     "PROTECT THE YETI",
-    350,
-    400,
-    300,
-    70
+    700,
+    130,
+    220,
+    55
   );
-
 
   drawBackButton();
 }
@@ -4028,6 +4126,8 @@ class TDTowerEnemy {
     this.x = path[0].x;
     this.y = path[0].y;
 
+    this.facing = "right";
+
 
     // ========================================
     // OTHER DATA
@@ -4097,6 +4197,14 @@ class TDTowerEnemy {
   let dy =
     this.attackSlot.y - this.y;
 
+  if (this.attackSlot.x < 500) {
+    this.facing = "right";
+  }
+
+  else if (this.attackSlot.x > 500) {
+    this.facing = "left";
+  }
+ 
   let distance =
     dist(
       this.x,
@@ -4134,6 +4242,14 @@ class TDTowerEnemy {
 
     let dy =
       target.y - this.y;
+
+    if (dx < -0.01) {
+      this.facing = "left";
+    }
+
+    else if (dx > 0.01) {
+      this.facing = "right";
+    }
 
 
     let distance =
@@ -4203,45 +4319,27 @@ class TDTowerEnemy {
 
     rectMode(CENTER);
 
-
     // -------------------------
-    // ENEMY
-    // -------------------------
-
-    fill(this.color);
-
-    stroke("white");
-    strokeWeight(3);
-
-    rect(
-      this.x,
-      this.y,
-      this.size,
-      this.size,
-      8
-    );
-
-
-    // -------------------------
-    // EYES
+    // ENEMY SPRITE
     // -------------------------
 
-    fill("white");
-    noStroke();
+    let enemySprite =
+      tdEnemySprites[this.type][this.facing];
 
-    circle(
-      this.x - 8,
-      this.y - 5,
-      7
-    );
+    imageMode(CENTER);
 
-    circle(
-      this.x + 8,
-      this.y - 5,
-      7
-    );
+    if (enemySprite) {
 
+      image(
+        enemySprite,
+        this.x,
+        this.y,
+        55,
+        55
+      );
 
+    }
+    
     // -------------------------
     // HEALTH BAR
     // -------------------------
@@ -6300,123 +6398,91 @@ function drawTowerDefenseAttackEffect() {
   let y = tdAttackEffect.y;
 
 
-  push();
+    push();
 
-  strokeWeight(5);
-  noFill();
+  imageMode(CENTER);
+  noStroke();
 
+    // ICE SWORD SWING
+  if (tdAttackEffect.attackType === "index") {
 
-  // ========================================
-  // ICE SWORD
-  // ========================================
+    let elapsed = millis() - tdAttackEffectStart;
 
-  if (
-    tdAttackEffect.attackType ===
-    "index"
-  ) {
+    // Sword animation lasts 500 milliseconds
+    let progress = constrain(elapsed / 500, 0, 1);
 
-    stroke("#E3F6FF");
+    // Swing from upright to diagonal and back
+    let angle = sin(progress * PI) * radians(55);
 
-    line(
-      x - 30,
-      y + 30,
-      x + 30,
-      y - 30
-    );
+    // Only show the sword during its swing
+    if (elapsed < 500) {
+
+      push();
+
+      // Set pivot point at the bottom of the sword
+      translate(x, y + 30);
+
+      // Rotate the sword
+      rotate(angle);
+
+      // Draw sword with its handle at the pivot
+      image(
+        tdSwordSprite,
+        0,
+        -40,
+        55,
+        80
+      );
+
+      pop();
+    }
   }
 
+  // ICE SPIKE SPRITE SHEET
+  else if (tdAttackEffect.attackType === "middle") {
+    let elapsed = millis() - tdAttackEffectStart;
 
-  // ========================================
-  // ICE SPIKE
-  // ========================================
+    // Show frame 1 immediately, then switch to frame 2 after 150ms
+    let sourceY = elapsed < 150 ? 0 : 128;
 
-  else if (
-    tdAttackEffect.attackType ===
-    "middle"
-  ) {
-
-    stroke("#7FDBFF");
-
-    triangle(
-      x,
-      y - 40,
-
-      x - 20,
-      y + 30,
-
-      x + 20,
-      y + 30
-    );
-  }
-
-
-  // ========================================
-  // BLUE LIGHTNING
-  // ========================================
-
-  else if (
-    tdAttackEffect.attackType ===
-    "ring"
-  ) {
-
-    stroke("#247BFF");
-
-    line(
-      x - 20,
-      y - 35,
-      x + 5,
-      y - 10
-    );
-
-    line(
-      x + 5,
-      y - 10,
-      x - 5,
-      y + 10
-    );
-
-    line(
-      x - 5,
-      y + 10,
-      x + 25,
-      y + 35
-    );
-  }
-
-
-  // ========================================
-  // ICE TORNADO
-  // ========================================
-
-  else if (
-    tdAttackEffect.attackType ===
-    "pinky"
-  ) {
-
-    stroke("#BDEFFF");
-
-    ellipse(
+    image(
+      tdIceSpikeSprite,
       x,
       y,
-      65,
-      25
-    );
-
-    ellipse(
-      x,
-      y + 12,
-      45,
-      20
-    );
-
-    ellipse(
-      x,
-      y + 23,
-      25,
-      15
+      80,
+      80,
+      0,
+      sourceY,
+      128,
+      128
     );
   }
 
+  // LIGHTNING BOLT
+  else if (tdAttackEffect.attackType === "ring") {
+
+    image(
+      tdLightningSprite,
+      x,
+      y,
+      80,
+      80
+    );
+
+  }
+
+  // TORNADO
+  else if (tdAttackEffect.attackType === "pinky") {
+
+    image(
+      tdTornadoSprite,
+      x,
+      y,
+      100,
+      100
+    );
+
+  }
 
   pop();
 }
@@ -7210,54 +7276,48 @@ if (
 
   else if (screen === "games") {
 
-
     // SHAPE SORT
     if (
       insideButton(
-        350,
-        200,
-        300,
-        70
+        95,
+        130,
+        220,
+        55
       )
     ) {
 
       resetShapeSortGame();
-
       screen = "shapeSort";
     }
 
-
     // BUILDING BLOCKS
-    // BUILDING BLOCKS
-else if (
-  insideButton(
-    350,
-    300,
-    300,
-    70
-  )
-) {
+    else if (
+      insideButton(
+        395,
+        130,
+        220,
+        55
+      )
+    ) {
 
   resetBuildingGame();
 
   screen = "building";
 }
 
-
     // PROTECT THE YETI
     else if (
       insideButton(
-        350,
-        400,
-        300,
-        70
+        700,
+        130,
+        220,
+        55
       )
     ) {
 
       resetTowerDefenseGame();
       screen = "towerDefense";
     }
-
 
     // BACK
     else if (
