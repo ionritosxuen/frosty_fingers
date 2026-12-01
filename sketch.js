@@ -89,6 +89,24 @@ let lastVideoTime = -1;
 
 let handTrackingBusy = false;
 
+
+let shapeSortHandClosed = false;
+
+let shapeSortHandGrabbed = false;
+
+// -------------------------
+// BUILDING HAND CONTROLS
+// -------------------------
+
+let buildingHandPinching = false;
+let buildingHandGrabbed = false;
+
+let buildingPinchReleaseStart = 0;
+
+// Fingers must look released for this long
+// before we actually drop the block
+let buildingPinchReleaseDelay = 100;
+
 // -------------------------
 // PINCH DETECTION
 // -------------------------
@@ -121,6 +139,13 @@ let iceAgeGestureUsed = false;
 // -------------------------
 // PLAYER DATA
 // -------------------------
+
+// -------------------------
+// GAME REWARDS
+// -------------------------
+
+const GAME_COMPLETION_REWARD = 50;
+const AD_GEM_REWARD = 5;
 
 // Starting gems for testing
 let gems = 500;
@@ -389,7 +414,8 @@ let tdVictory = false;
 
 let tdVictoryRewardGiven = false;
 
-let tdVictoryGemReward = 100;
+let tdVictoryGemReward =
+  GAME_COMPLETION_REWARD;
 
 let tdSwordSprite;
 let tdIceSpikeSprite;
@@ -925,13 +951,11 @@ function draw() {
 
   updateHandTracking();
 
-  updatePlayerInput();
+updatePlayerInput();
 
-  updatePinchDetection();
+updateGameHandControls();
 
-  updateIceAgeGesture();
-
-  updateSettingsSlidersVisibility();
+updateSettingsSlidersVisibility();
 
   if (screen === "title") {
     titleScreen();
@@ -972,6 +996,552 @@ function draw() {
   drawPopup();
 }
 
+function updateGameHandControls() {
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+    return;
+  }
+
+
+  // ========================================
+  // TOWER DEFENSE
+  // ========================================
+
+  if (screen === "towerDefense") {
+
+    updatePinchDetection();
+
+    updateIceAgeGesture();
+  }
+
+
+  // ========================================
+  // SHAPE SORT
+  // ========================================
+
+  else if (screen === "shapeSort") {
+
+    updateShapeSortHandControls();
+  }
+
+
+  // ========================================
+  // BUILDING BLOCKS
+  // ========================================
+
+  else if (screen === "building") {
+
+    updateBuildingHandControls();
+  }
+}
+
+function updateBuildingHandControls() {
+
+  // ========================================
+  // REQUIRE HAND
+  // ========================================
+
+  if (
+    handLandmarks.length === 0 ||
+    buildingCompleted
+  ) {
+
+    buildingHandPinching = false;
+    buildingHandGrabbed = false;
+
+    return;
+  }
+
+
+  let thumbTip =
+    handLandmarks[4];
+
+  let indexTip =
+    handLandmarks[8];
+
+
+  let pinchDistance =
+    getHandLandmarkDistance(
+      thumbTip,
+      indexTip
+    );
+
+
+  let currentlyPinching =
+    pinchDistance < pinchThreshold;
+
+
+  // ========================================
+  // PINCH JUST STARTED
+  // ========================================
+
+  if (
+  currentlyPinching &&
+  !buildingHandPinching
+) {
+
+  buildingHandPinching = true;
+
+  buildingPinchReleaseStart = 0;
+
+  tryBuildingHandGrab();
+}
+
+
+  // ========================================
+  // DRAG WHILE PINCHED
+  // ========================================
+
+  if (
+    buildingHandPinching &&
+    buildingHandGrabbed &&
+    buildingDragging !== null
+  ) {
+
+    buildingDragging.x =
+      playerPointerX;
+
+    buildingDragging.y =
+      playerPointerY;
+  }
+
+
+  // ========================================
+  // PINCH RELEASED
+  // ========================================
+
+  // ========================================
+// POSSIBLE PINCH RELEASE
+// ========================================
+
+if (
+  buildingHandPinching &&
+  pinchDistance > pinchReleaseThreshold
+) {
+
+  // First frame that looks released
+  if (buildingPinchReleaseStart === 0) {
+
+    buildingPinchReleaseStart =
+      millis();
+  }
+
+
+  // Only release if fingers have stayed
+  // separated long enough
+  if (
+    millis() - buildingPinchReleaseStart >=
+    buildingPinchReleaseDelay
+  ) {
+
+    buildingHandPinching = false;
+
+    buildingPinchReleaseStart = 0;
+
+
+    if (
+      buildingHandGrabbed &&
+      buildingDragging !== null
+    ) {
+
+      releaseBuildingHandDrag();
+    }
+
+
+    buildingHandGrabbed = false;
+  }
+}
+
+
+// ========================================
+// STILL PINCHED
+// Cancel possible release
+// ========================================
+
+else {
+
+  buildingPinchReleaseStart = 0;
+}
+}
+
+function releaseBuildingHandDrag() {
+
+  releaseBuildingDraggedItem();
+}
+
+function releaseBuildingDraggedItem() {
+
+  if (buildingDragging === null) {
+    return;
+  }
+
+
+  let item =
+    buildingDragging;
+
+
+  buildingDragging = null;
+
+
+  // ========================================
+  // MUST BE CORRECT ITEM
+  // ========================================
+
+  if (
+    item.type !==
+    buildingInstruction.moving.type
+  ) {
+
+    buildingMessage =
+      "TRY AGAIN!";
+
+    buildingMessageStart =
+      millis();
+
+    return;
+  }
+
+
+  // ========================================
+  // GET TARGET
+  // ========================================
+
+  let targetItem =
+    getBuildingTarget();
+
+
+  if (targetItem === null) {
+
+    buildingMessage =
+      "TRY AGAIN!";
+
+    buildingMessageStart =
+      millis();
+
+    return;
+  }
+
+
+  // ========================================
+  // CALCULATE CORRECT LOCATION
+  // ========================================
+
+  let correctX =
+    targetItem.x;
+
+  let correctY =
+    targetItem.y;
+
+
+  if (
+    buildingInstruction.direction ===
+    "above"
+  ) {
+
+    correctY =
+      targetItem.y - 60;
+  }
+
+
+  else if (
+    buildingInstruction.direction ===
+    "below"
+  ) {
+
+    correctY =
+      targetItem.y + 60;
+  }
+
+
+  else if (
+    buildingInstruction.direction ===
+    "left"
+  ) {
+
+    correctX =
+      targetItem.x - 60;
+  }
+
+
+  else if (
+    buildingInstruction.direction ===
+    "right"
+  ) {
+
+    correctX =
+      targetItem.x + 60;
+  }
+
+
+  // ========================================
+  // CHECK DROP DISTANCE
+  // ========================================
+
+  let dropDistance =
+    dist(
+      item.x,
+      item.y,
+      correctX,
+      correctY
+    );
+
+
+  if (dropDistance > 90) {
+
+    buildingMessage =
+      "TRY AGAIN!";
+
+    buildingMessageStart =
+      millis();
+
+    return;
+  }
+
+
+  // ========================================
+  // CORRECT
+  // ========================================
+
+  item.id =
+    buildingNextId++;
+
+  item.x =
+    correctX;
+
+  item.y =
+    correctY;
+
+  item.placed =
+    true;
+
+
+  buildingItems.push(
+    item
+  );
+
+
+  buildingScore++;
+
+
+  buildingCorrectPopup =
+    true;
+
+  buildingCorrectPopupStart =
+    millis();
+
+
+  // ========================================
+  // FINISHED?
+  // ========================================
+
+  if (
+    buildingScore >=
+    buildingGoal
+  ) {
+
+    buildingCompleted =
+      true;
+
+
+    if (!buildingRewardGiven) {
+
+      gems +=
+        GAME_COMPLETION_REWARD;
+
+      buildingRewardGiven =
+        true;
+    }
+  }
+
+
+  // ========================================
+  // NEXT INSTRUCTION
+  // ========================================
+
+  else {
+
+    newBuildingInstruction();
+  }
+}
+
+function drawBuildingHandPointer() {
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+    return;
+  }
+
+
+  push();
+
+  rectMode(CENTER);
+
+
+  // ========================================
+  // NOT PINCHING
+  // ========================================
+
+  if (!buildingHandPinching) {
+
+    noFill();
+
+    stroke("#3BA9FF");
+    strokeWeight(4);
+
+    rect(
+      playerPointerX,
+      playerPointerY,
+      32,
+      32
+    );
+
+
+    // Center
+    noStroke();
+
+    fill("#3BA9FF");
+
+    rect(
+      playerPointerX,
+      playerPointerY,
+      6,
+      6
+    );
+  }
+
+
+  // ========================================
+  // PINCHING / GRABBING
+  // ========================================
+
+  else {
+
+    fill("#3BA9FF");
+
+    stroke("white");
+    strokeWeight(4);
+
+    rect(
+      playerPointerX,
+      playerPointerY,
+      24,
+      24
+    );
+  }
+
+
+  pop();
+}
+
+function tryBuildingHandGrab() {
+
+  if (buildingDragging !== null) {
+    return;
+  }
+
+
+  let supplies = [
+
+    {
+      name: "SNOWBALL",
+      type: "snowball",
+      x: 200,
+      y: 600
+    },
+
+    {
+      name: "ICE CUBE",
+      type: "iceCube",
+      x: 400,
+      y: 600
+    },
+
+    {
+      name: "ICE BRICK",
+      type: "iceBrick",
+      x: 600,
+      y: 600
+    },
+
+    {
+      name: "SNOW BLOCK",
+      type: "snowBlock",
+      x: 800,
+      y: 600
+    }
+
+  ];
+
+
+  // ========================================
+  // FIND SUPPLY UNDER HAND
+  // ========================================
+
+  let closestSupply = null;
+
+  let closestDistance =
+    Infinity;
+
+
+  for (let supply of supplies) {
+
+    let d =
+      dist(
+        playerPointerX,
+        playerPointerY,
+        supply.x,
+        supply.y
+      );
+
+
+    if (
+      d < 65 &&
+      d < closestDistance
+    ) {
+
+      closestDistance = d;
+
+      closestSupply = supply;
+    }
+  }
+
+
+  // Nothing under hand
+  if (closestSupply === null) {
+    return;
+  }
+
+
+  // ========================================
+  // CREATE DRAGGED COPY
+  // ========================================
+
+  buildingDragging = {
+
+    name:
+      closestSupply.name,
+
+    type:
+      closestSupply.type,
+
+    x:
+      playerPointerX,
+
+    y:
+      playerPointerY,
+
+    placed: false
+  };
+
+
+  buildingHandGrabbed = true;
+}
+
 function updatePlayerInput() {
 
   // ========================================
@@ -991,40 +1561,491 @@ function updatePlayerInput() {
 
   else if (playerInputMode === "hand") {
 
-    // Make sure a hand is actually detected
-    if (handLandmarks.length === 0) {
-      return;
+  if (handLandmarks.length === 0) {
+    return;
+  }
+
+
+  let controlPoint;
+
+
+  // ========================================
+  // TOWER DEFENSE
+  // Thumb controls targeting
+  // ========================================
+
+  if (screen === "towerDefense") {
+
+    controlPoint = handLandmarks[4];
+  }
+
+
+  // ========================================
+  // SHAPE SORT
+  // Palm controls dragging
+  // ========================================
+
+  else if (screen === "shapeSort") {
+
+    controlPoint =
+      getHandPalmCenter();
+  }
+
+
+  // ========================================
+  // BUILDING
+  // Pinch midpoint will control dragging
+  // ========================================
+
+  else if (screen === "building") {
+
+    controlPoint =
+      getHandPinchCenter();
+  }
+
+
+  // ========================================
+  // OTHER SCREENS
+  // Index finger is a reasonable default
+  // ========================================
+
+  else {
+
+    controlPoint =
+      handLandmarks[8];
+  }
+
+
+  if (!controlPoint) {
+    return;
+  }
+
+
+  playerPointerX =
+    (1 - controlPoint.x) * width;
+
+  playerPointerY =
+    controlPoint.y * height;
+
+
+  playerPointerX =
+    constrain(
+      playerPointerX,
+      0,
+      width
+    );
+
+  playerPointerY =
+    constrain(
+      playerPointerY,
+      0,
+      height
+    );
+  }
+}
+
+function isHandClosed() {
+
+  if (handLandmarks.length === 0) {
+    return false;
+  }
+
+
+  // Fingertips
+  let fingertips = [
+    handLandmarks[8],
+    handLandmarks[12],
+    handLandmarks[16],
+    handLandmarks[20]
+  ];
+
+
+  // Finger bases
+  let fingerBases = [
+    handLandmarks[5],
+    handLandmarks[9],
+    handLandmarks[13],
+    handLandmarks[17]
+  ];
+
+
+  let wrist =
+    handLandmarks[0];
+
+
+  let curledFingers = 0;
+
+
+  for (
+    let i = 0;
+    i < fingertips.length;
+    i++
+  ) {
+
+    let tipDistance =
+      getHandLandmarkDistance(
+        fingertips[i],
+        wrist
+      );
+
+
+    let baseDistance =
+      getHandLandmarkDistance(
+        fingerBases[i],
+        wrist
+      );
+
+
+    // Curled fingertip tends to be closer
+    // to the wrist than when extended
+    if (
+      tipDistance <
+      baseDistance * 1.35
+    ) {
+
+      curledFingers++;
+    }
+  }
+
+
+  // Require at least 3 of 4 fingers curled
+  return curledFingers >= 3;
+}
+
+function updateShapeSortHandControls() {
+
+  if (
+    shapeSortCompleted ||
+    handLandmarks.length === 0
+  ) {
+
+    shapeSortHandClosed = false;
+    shapeSortHandGrabbed = false;
+
+    return;
+  }
+
+
+  let handClosed =
+    isHandClosed();
+
+
+  // ========================================
+  // HAND JUST CLOSED
+  // Try to grab a shape
+  // ========================================
+
+  if (
+    handClosed &&
+    !shapeSortHandClosed
+  ) {
+
+    shapeSortHandClosed = true;
+
+
+    // Search backwards so visually
+    // topmost shapes get priority
+    for (
+      let i = shapeSortShapes.length - 1;
+      i >= 0;
+      i--
+    ) {
+
+      let shape =
+        shapeSortShapes[i];
+
+
+      if (
+        !shape.sorted &&
+        shapeSortShapeContains(
+          shape,
+          playerPointerX,
+          playerPointerY
+        )
+      ) {
+
+        shapeSortDragging = shape;
+
+        shape.dragStartX =
+          shape.x;
+
+        shape.dragStartY =
+          shape.y;
+
+        shapeSortHandGrabbed = true;
+
+        shapeSortClickSFX();
+
+        break;
+      }
+    }
+  }
+
+
+  // ========================================
+  // KEEP DRAGGING WHILE HAND CLOSED
+  // ========================================
+
+  if (
+    handClosed &&
+    shapeSortDragging !== null &&
+    shapeSortHandGrabbed
+  ) {
+
+    let shapeRadius = 28;
+
+
+    shapeSortDragging.x =
+      constrain(
+        playerPointerX,
+        shapeRadius,
+        width - shapeRadius
+      );
+
+
+    shapeSortDragging.y =
+      constrain(
+        playerPointerY,
+        110 + shapeRadius,
+        height - shapeRadius
+      );
+  }
+
+
+  // ========================================
+  // HAND JUST OPENED
+  // Release shape
+  // ========================================
+
+  if (
+    !handClosed &&
+    shapeSortHandClosed
+  ) {
+
+    shapeSortHandClosed = false;
+
+
+    if (
+      shapeSortDragging !== null &&
+      shapeSortHandGrabbed
+    ) {
+
+      releaseShapeSortHandDrag();
     }
 
 
-    // MediaPipe landmark 4 = thumb tip
-    let thumbTip = handLandmarks[4];
-
-
-    // Mirror X because webcam is mirrored
-    playerPointerX =
-      (1 - thumbTip.x) * width;
-
-
-    playerPointerY =
-      thumbTip.y * height;
-
-
-    // Keep pointer inside canvas
-    playerPointerX =
-      constrain(
-        playerPointerX,
-        0,
-        width
-      );
-
-    playerPointerY =
-      constrain(
-        playerPointerY,
-        0,
-        height
-      );
+    shapeSortHandGrabbed = false;
   }
+}
+
+function releaseShapeSortHandDrag() {
+
+  if (shapeSortDragging === null) {
+    return;
+  }
+
+
+  let shape =
+    shapeSortDragging;
+
+
+  shapeSortDragging = null;
+
+
+  let droppedBox =
+    getShapeSortBoxAt(
+      shape.x,
+      shape.y
+    );
+
+
+  // ========================================
+  // MISSED ALL BOXES
+  // ========================================
+
+  if (droppedBox === null) {
+
+    shape.x =
+      shape.dragStartX;
+
+    shape.y =
+      shape.dragStartY;
+
+    return;
+  }
+
+
+  // ========================================
+  // CORRECT BOX
+  // ========================================
+
+  if (
+    droppedBox.colorType ===
+    shape.colorType
+  ) {
+
+    shape.sorted = true;
+
+    arrangeShapeSortShape(
+      shape,
+      droppedBox
+    );
+
+    createShapeSortConfetti(
+      droppedBox
+    );
+
+    checkShapeSortCompletion();
+  }
+
+
+  // ========================================
+  // WRONG BOX
+  // ========================================
+
+  else {
+
+    shape.x =
+      shape.dragStartX;
+
+    shape.y =
+      shape.dragStartY;
+
+    shapeSortWarningBox =
+      droppedBox;
+
+    shapeSortWarningStart =
+      millis();
+  }
+}
+
+function drawShapeSortHandPointer() {
+
+  if (
+    playerInputMode !== "hand" ||
+    handLandmarks.length === 0
+  ) {
+    return;
+  }
+
+
+  push();
+
+  rectMode(CENTER);
+
+
+  // ========================================
+  // OPEN HAND
+  // ========================================
+
+  if (!shapeSortHandClosed) {
+
+    noFill();
+
+    stroke("#3BA9FF");
+    strokeWeight(4);
+
+    rect(
+      playerPointerX,
+      playerPointerY,
+      50,
+      50
+    );
+
+
+    fill("#3BA9FF");
+    noStroke();
+
+    textAlign(CENTER, CENTER);
+    textSize(12);
+
+    text(
+      "GRAB",
+      playerPointerX,
+      playerPointerY
+    );
+  }
+
+
+  // ========================================
+  // CLOSED HAND
+  // ========================================
+
+  else {
+
+    fill("#3BA9FF");
+
+    stroke("white");
+    strokeWeight(4);
+
+    rect(
+      playerPointerX,
+      playerPointerY,
+      38,
+      38
+    );
+  }
+
+
+  pop();
+}
+
+function getHandPalmCenter() {
+
+  if (handLandmarks.length === 0) {
+    return null;
+  }
+
+
+  // Wrist + base of four fingers
+  let palmPoints = [
+    handLandmarks[0],
+    handLandmarks[5],
+    handLandmarks[9],
+    handLandmarks[13],
+    handLandmarks[17]
+  ];
+
+
+  let x = 0;
+  let y = 0;
+
+
+  for (let point of palmPoints) {
+
+    x += point.x;
+    y += point.y;
+  }
+
+
+  return {
+    x: x / palmPoints.length,
+    y: y / palmPoints.length
+  };
+}
+
+function getHandPinchCenter() {
+
+  if (handLandmarks.length === 0) {
+    return null;
+  }
+
+
+  let thumbTip =
+    handLandmarks[4];
+
+  let indexTip =
+    handLandmarks[8];
+
+
+  return {
+
+    x:
+      (thumbTip.x + indexTip.x) / 2,
+
+    y:
+      (thumbTip.y + indexTip.y) / 2
+  };
 }
 
 // ============================================================
@@ -1226,31 +2247,57 @@ function shopScreen() {
   // // WATCH AD
   // // -------------------------
 
-  // drawButton(
-  //   "WATCH AD - GET 5 GEMS",
-  //   300,
-  //   490,
-  //   400,
-  //   60
-  // );
+   drawButton(
+  "WATCH AD\n+5 GEMS",
+  30,
+  620,
+  210,
+  55
+);
 
 
   // // -------------------------
   // // CUSTOMIZE YETI
   // // -------------------------
 
-   drawButton(
+ /*  drawButton(
      "CUSTOMIZE YETI",
      750,
      600,
      210,
      60
-   );
-
+   );*/
+  drawGemCounter();
 
    drawBackButton();
 }
 
+function drawGemCounter() {
+
+  push();
+
+  fill("#17324D");
+  noStroke();
+
+  rect(
+    790,
+    30,
+    170,
+    55
+  );
+
+  fill("white");
+  textAlign(CENTER, CENTER);
+  textSize(22);
+
+  text(
+    "GEMS: " + gems,
+    875,
+    57
+  );
+
+  pop();
+}
 
 // ============================================================
 // ICEBOX OPENING SCREEN
@@ -2653,6 +3700,9 @@ function shapeSortScreen() {
   drawYeti(254, 329, 4);
   drawShapeSortBoxes();
   drawShapeSortShapes();
+
+  drawShapeSortHandPointer();
+
   drawShapeSortWarning();
   drawShapeSortConfetti();
 
@@ -2672,6 +3722,10 @@ function resetShapeSortGame() {
   shapeSortConfetti = [];
   shapeSortCompleted = false;
   shapeSortRewardGiven = false;
+
+  shapeSortHandClosed = false;
+
+  shapeSortHandGrabbed = false;
 
   let shapeTypes = [
     { type: "cone", colorType: "red", color: "#E63946" },
@@ -2806,11 +3860,47 @@ function shapeSortMousePressed() {
   printMouseCoordinates();
 
   if (shapeSortCompleted) {
-    if (insideButton(350, 600, 300, 55)) {
-      screen = "games";
-    }
+
+  // ========================================
+  // PLAY AGAIN
+  // ========================================
+
+  if (
+    insideButton(
+      350,
+      430,
+      300,
+      55
+    )
+  ) {
+
+    resetShapeSortGame();
+
     return;
   }
+
+
+  // ========================================
+  // BACK TO GAMES
+  // ========================================
+
+  if (
+    insideButton(
+      350,
+      500,
+      300,
+      55
+    )
+  ) {
+
+    screen = "games";
+
+    return;
+  }
+
+
+  return;
+}
 
   if (insideButton(30, 30, 130, 55)) {
     screen = "games";
@@ -3085,7 +4175,7 @@ function checkShapeSortCompletion() {
     shapeSortYaySFX();
 
     if (!shapeSortRewardGiven) {
-      gems += 50;
+      gems += GAME_COMPLETION_REWARD;
       shapeSortRewardGiven = true;
     }
 
@@ -3102,21 +4192,114 @@ function checkShapeSortCompletion() {
 }
 
 function drawShapeSortCompletion() {
+
+  // ========================================
+  // DARK OVERLAY
+  // ========================================
+
   push();
-  fill(255, 255, 255, 220);
+
+  fill(23, 50, 77, 150);
   noStroke();
-  rectMode(CORNER);
-  rect(230, 160, 540, 300, 25);
+
+  rect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  // ========================================
+  // COMPLETION BOX
+  // ========================================
+
+  fill("white");
+
+  stroke("#4A90C2");
+  strokeWeight(5);
+
+  rect(
+    230,
+    150,
+    540,
+    370,
+    25
+  );
+
+
+  noStroke();
 
   fill("#17324D");
+
   textAlign(CENTER, CENTER);
-  textSize(58);
-  text("YOU DID IT!", width / 2, 250);
-  textSize(34);
-  text("+50 GEMS", width / 2, 330);
+
+
+  // ========================================
+  // TITLE
+  // ========================================
+
+  textSize(55);
+
+  text(
+    "YOU DID IT!",
+    width / 2,
+    230
+  );
+
+
+  // ========================================
+  // MESSAGE
+  // ========================================
+
+  textSize(24);
+
+  text(
+    "You sorted every shape!",
+    width / 2,
+    300
+  );
+
+
+  // ========================================
+  // GEM REWARD
+  // ========================================
+
+  textSize(32);
+
+  text(
+    "+" +
+    GAME_COMPLETION_REWARD +
+    " GEMS",
+
+    width / 2,
+    355
+  );
+
+
   pop();
 
-  drawButton("BACK TO GAMES", 350, 600, 300, 55);
+
+  // ========================================
+  // BUTTONS
+  // ========================================
+
+  drawButton(
+    "PLAY AGAIN",
+    350,
+    430,
+    300,
+    55
+  );
+
+
+  drawButton(
+    "BACK TO GAMES",
+    350,
+    500,
+    300,
+    55
+  );
 }
 
 
@@ -3134,6 +4317,10 @@ function resetBuildingGame() {
   buildingScore = 0;
   buildingCompleted = false;
   buildingRewardGiven = false;
+
+  buildingHandPinching = false;
+  buildingPinchReleaseStart = 0;
+  buildingHandGrabbed = false;
 
   buildingMessage = "";
 
@@ -3260,8 +4447,9 @@ text(
   buildingInstruction.moving.name +
   " " +
   directionText +
-  " THIS " +
+  " THE " +
   instructionTarget.name,
+
   565,
   135
 );
@@ -3327,20 +4515,27 @@ text(
   // DRAW PLACED ITEMS
   // =============================
 
-  let targetToHighlight = getBuildingTarget();
+let targetToHighlight = getBuildingTarget();
 
 for (let item of buildingItems) {
 
   if (item.placed) {
 
-    if (item === targetToHighlight) {
-      drawBuildingTargetHighlight(item);
-    }
-
+    // Draw the block normally
     drawBuildingItem(item);
+
+
+    // Only highlight the SIDE where the
+    // next block needs to be placed
+    if (item === targetToHighlight) {
+
+      drawBuildingDirectionHighlight(
+        item,
+        buildingInstruction.direction
+      );
+    }
   }
 }
-  
 
 
 
@@ -3455,6 +4650,8 @@ if (
   pop();
 }
   drawBuildingCorrectPopup();
+
+  drawBuildingHandPointer();
 
   if (buildingCompleted) {
 
@@ -3590,45 +4787,190 @@ function drawBuildingItem(item, showName = false) {
     pop();
   }
 }
-function drawBuildingTargetHighlight(item) {
+function drawBuildingDirectionHighlight(
+  item,
+  direction
+) {
 
   push();
 
-  rectMode(CENTER);
 
-  noFill();
+  // ========================================
+  // PULSING COLOR
+  // ========================================
 
   if (frameCount % 40 < 20) {
 
     stroke("#FFFFFF");
 
-  } else {
-
-    stroke("#1982C4");
-
   }
 
-  strokeWeight(6);
+  else {
 
-  rect(
-    item.x,
-    item.y,
-    115,
-    115
-  );
+    stroke("#3BA9FF");
+  }
+
+
+  strokeWeight(8);
+
+  strokeCap(SQUARE);
+
+
+  // Item is drawn at roughly 70x70
+  let halfSize = 38;
+
+  let extra = 3;
+
+
+  // ========================================
+  // ABOVE
+  // ========================================
+
+  if (direction === "above") {
+
+    line(
+      item.x - halfSize,
+      item.y - halfSize - extra,
+
+      item.x + halfSize,
+      item.y - halfSize - extra
+    );
+  }
+
+
+  // ========================================
+  // BELOW
+  // ========================================
+
+  else if (direction === "below") {
+
+    line(
+      item.x - halfSize,
+      item.y + halfSize + extra,
+
+      item.x + halfSize,
+      item.y + halfSize + extra
+    );
+  }
+
+
+  // ========================================
+  // LEFT
+  // ========================================
+
+  else if (direction === "left") {
+
+    line(
+      item.x - halfSize - extra,
+      item.y - halfSize,
+
+      item.x - halfSize - extra,
+      item.y + halfSize
+    );
+  }
+
+
+  // ========================================
+  // RIGHT
+  // ========================================
+
+  else if (direction === "right") {
+
+    line(
+      item.x + halfSize + extra,
+      item.y - halfSize,
+
+      item.x + halfSize + extra,
+      item.y + halfSize
+    );
+  }
+
 
   pop();
 }
-function drawBuildingSupplyItem(name, type, x, y) {
+
+function drawBuildingSupplyItem(
+  name,
+  type,
+  x,
+  y
+) {
 
   let supplyItem = {
+
     name: name,
+
     type: type,
+
     x: x,
+
     y: y
   };
 
-  drawBuildingItem(supplyItem, showName = true);
+
+  // ========================================
+  // IS THIS THE ITEM WE NEED?
+  // ========================================
+
+  let isRequiredItem = false;
+
+
+  if (
+    !buildingCompleted &&
+    buildingInstruction !== null &&
+    buildingInstruction.moving.type === type
+  ) {
+
+    isRequiredItem = true;
+  }
+
+
+  // ========================================
+  // HIGHLIGHT REQUIRED ITEM
+  // ========================================
+
+  if (isRequiredItem) {
+
+    push();
+
+    rectMode(CENTER);
+
+    noFill();
+
+
+    // Pulsing white / blue
+    if (frameCount % 40 < 20) {
+
+      stroke("#FFFFFF");
+
+    }
+
+    else {
+
+      stroke("#3BA9FF");
+    }
+
+
+    strokeWeight(5);
+
+
+    rect(
+      x,
+      y,
+      78,
+      78
+    );
+
+
+    pop();
+  }
+
+
+  // Draw actual item
+  drawBuildingItem(
+    supplyItem,
+    true
+  );
 }
 function newBuildingInstruction() {
 
@@ -3828,23 +5170,49 @@ function drawBuildingCorrectPopup() {
 
 function buildingMousePressed() {
 
-  // Completed game button
   if (buildingCompleted) {
 
-    if (
-      insideButton(
-        350,
-        445,
-        300,
-        55
-      )
-    ) {
 
-      screen = "games";
-    }
+  // ========================================
+  // PLAY AGAIN
+  // ========================================
+
+  if (
+    insideButton(
+      350,
+      430,
+      300,
+      55
+    )
+  ) {
+
+    resetBuildingGame();
 
     return;
   }
+
+
+  // ========================================
+  // BACK TO GAMES
+  // ========================================
+
+  if (
+    insideButton(
+      350,
+      500,
+      300,
+      55
+    )
+  ) {
+
+    screen = "games";
+
+    return;
+  }
+
+
+  return;
+}
 
 
   // Back button
@@ -3948,146 +5316,10 @@ function buildingMouseDragged() {
 
 function buildingMouseReleased() {
 
-  if (buildingDragging === null) {
-    return;
-  }
-
-
-  let item = buildingDragging;
-
-  buildingDragging = null;
-
-
-  // -----------------------------------------
-  // MUST BE CORRECT ITEM
-  // -----------------------------------------
-
-  if (
-    item.type !== buildingInstruction.moving.type
-  ) {
-
-    buildingMessage = "TRY AGAIN!";
-
-    buildingMessageStart = millis();
-
-    return;
-  }
-
-
-  let targetItem = getBuildingTarget();
-
-if (targetItem === null) {
-
-  buildingMessage = "TRY AGAIN!";
-  buildingMessageStart = millis();
-
-  return;
+  releaseBuildingDraggedItem();
 }
 
 
-  // -----------------------------------------
-  // CALCULATE CORRECT LOCATION
-  // -----------------------------------------
-
-  let correctX = targetItem.x;
-
-  let correctY = targetItem.y;
-  if (buildingInstruction.direction === "above") {
-
-  correctY = targetItem.y - 60;
-
-}
-
-else if (buildingInstruction.direction === "below") {
-
-  correctY = targetItem.y + 60;
-
-}
-
-else if (buildingInstruction.direction === "left") {
-
-  correctX = targetItem.x - 60;
-
-}
-
-else if (buildingInstruction.direction === "right") {
-
-  correctX = targetItem.x + 60;
-
-}
-
-  
-
-  // -----------------------------------------
-  // CHECK HOW CLOSE PLAYER DROPPED IT
-  // -----------------------------------------
-
-  let dropDistance = dist(
-    item.x,
-    item.y,
-    correctX,
-    correctY
-  );
-
-
-  if (dropDistance > 90) {
-
-    buildingMessage = "TRY AGAIN!";
-
-    buildingMessageStart = millis();
-
-    return;
-  }
-
-
-  // -----------------------------------------
-  // CORRECT!
-  // -----------------------------------------
-
- item.id = buildingNextId++;
-
-item.x = correctX;
-item.y = correctY;
-
-item.placed = true;
-
-buildingItems.push(item);
-
-
-  buildingScore++;
-
-
-  buildingCorrectPopup = true;
-  buildingCorrectPopupStart = millis();
-
-
-  // -----------------------------------------
-  // FINISHED?
-  // -----------------------------------------
-
-  if (
-    buildingScore >= buildingGoal
-  ) {
-
-    buildingCompleted = true;
-
-
-    if (!buildingRewardGiven) {
-
-      gems += 5;
-
-      buildingRewardGiven = true;
-
-    }
-
-  }
-
-  else {
-
-    newBuildingInstruction();
-
-  }
-}
 function drawBuildingCompletion() {
 
   // Dark overlay
@@ -4197,6 +5429,119 @@ function drawBuildingCompletion() {
     "BACK TO GAMES",
     350,
     445,
+    300,
+    55
+  );
+
+}
+
+function drawBuildingCompletion() {
+
+  // ========================================
+  // DARK OVERLAY
+  // ========================================
+
+  push();
+
+  fill(23, 50, 77, 150);
+
+  noStroke();
+
+  rect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  // ========================================
+  // COMPLETION BOX
+  // ========================================
+
+  fill("white");
+
+  stroke("#4A90C2");
+  strokeWeight(5);
+
+  rect(
+    230,
+    150,
+    540,
+    370,
+    25
+  );
+
+
+  noStroke();
+
+  fill("#17324D");
+
+  textAlign(CENTER, CENTER);
+
+
+  // ========================================
+  // TITLE
+  // ========================================
+
+  textSize(50);
+
+  text(
+    "BUILD COMPLETE!",
+    width / 2,
+    230
+  );
+
+
+  // ========================================
+  // MESSAGE
+  // ========================================
+
+  textSize(24);
+
+  text(
+    "You finished your creation!",
+    width / 2,
+    300
+  );
+
+
+  // ========================================
+  // GEM REWARD
+  // ========================================
+
+  textSize(32);
+
+  text(
+    "+" +
+    GAME_COMPLETION_REWARD +
+    " GEMS",
+
+    width / 2,
+    355
+  );
+
+
+  pop();
+
+
+  // ========================================
+  // BUTTONS
+  // ========================================
+
+  drawButton(
+    "PLAY AGAIN",
+    350,
+    430,
+    300,
+    55
+  );
+
+
+  drawButton(
+    "BACK TO GAMES",
+    350,
+    500,
     300,
     55
   );
@@ -6806,9 +8151,15 @@ function giveCosmetic(cosmetic) {
 
 function watchAd() {
 
-  gems += 5;
+  // Placeholder until a real ad system exists
 
-  createPopup("+5 Gems!");
+  gems += AD_GEM_REWARD;
+
+  createPopup(
+    "+" +
+    AD_GEM_REWARD +
+    " GEMS!"
+  );
 }
 
 // ============================================================
@@ -7516,10 +8867,10 @@ if (
     // WATCH AD
     else if (
       insideButton(
-        300,
-        490,
-        400,
-        60
+        30,
+        620,
+        210,
+        55
       )
     ) {
 
