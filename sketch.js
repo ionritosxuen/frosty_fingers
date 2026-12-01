@@ -63,7 +63,7 @@ const shapeSortSpawnPositions = [
   { x: 446, y: 461 },
   { x: 571, y: 241 },
   { x: 903, y: 359 },
-  { x: 90,  y: 395 },
+  { x: 90, y: 395 },
   { x: 259, y: 409 },
   { x: 437, y: 344 }
 ];
@@ -151,7 +151,7 @@ const AD_GEM_REWARD = 5;
 let gems = 500;
 
 // Cosmetics the player owns
-let ownedCosmetics = [ "Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "Sunglasses", "Ice Crown" ];
+let ownedCosmetics = ["Red Beanie", "Golden Crown", "Superhero Cape", "Dragon Wings", "Blue Scarf", "Viking Helmet", "Wizard Hat", "Sunglasses", "Ice Crown"];
 
 
 // Cosmetics currently equipped
@@ -204,7 +204,7 @@ let cosmetics = [
     frameHeight: 32,
     offsetX: 0,
     offsetY: 0
-    
+
   },
 
 
@@ -267,16 +267,16 @@ let cosmetics = [
   },
 
   {
-  name: "Dragon Wings",
-  rarity: "legendary",
-  type: "body",
-  sprite: null,
+    name: "Dragon Wings",
+    rarity: "legendary",
+    type: "body",
+    sprite: null,
 
-  frameWidth: 96,
-  frameHeight: 32,
+    frameWidth: 96,
+    frameHeight: 32,
 
-  offsetX: 0,
-  offsetY: 0
+    offsetX: 0,
+    offsetY: 0
   }
 ];
 
@@ -460,7 +460,7 @@ const tdEnemyTypes = {
     color: "#555577"
   }
 
-  
+
 
 };
 
@@ -531,7 +531,7 @@ let shapeSortCompleted = false;
 let shapeSortRewardGiven = false;
 let shapeSortInitialized = false;
 
-let shapeSortConfettiStartTime =0;
+let shapeSortConfettiStartTime = 0;
 let shapeSortConfettiDuration = 5000;
 
 
@@ -712,7 +712,7 @@ function preload() {
   );
 
   musicTrack = loadSound(
-   "assets/audio/background_music.mp3"
+    "assets/audio/background_music.mp3"
   );
 
   shopBackground = loadImage(
@@ -812,99 +812,99 @@ function preload() {
   );
 
   // GOBLIN
-tdEnemySprites.goblin.left = loadImage(
-  "assets/yeti/goblin_left.png"
-);
+  tdEnemySprites.goblin.left = loadImage(
+    "assets/yeti/goblin_left.png"
+  );
 
-tdEnemySprites.goblin.right = loadImage(
-  "assets/yeti/goblin_right.png"
-);
-
-
-// SLIME
-tdEnemySprites.slime.left = loadImage(
-  "assets/yeti/slime_left.png"
-);
-
-tdEnemySprites.slime.right = loadImage(
-  "assets/yeti/slime_right.png"
-);
+  tdEnemySprites.goblin.right = loadImage(
+    "assets/yeti/goblin_right.png"
+  );
 
 
-// SPIRIT
-tdEnemySprites.spirit.left = loadImage(
-  "assets/yeti/spirit_left.png"
-);
+  // SLIME
+  tdEnemySprites.slime.left = loadImage(
+    "assets/yeti/slime_left.png"
+  );
 
-tdEnemySprites.spirit.right = loadImage(
-  "assets/yeti/spirit_right.png"
-);
+  tdEnemySprites.slime.right = loadImage(
+    "assets/yeti/slime_right.png"
+  );
 
 
-// WRAITH
-tdEnemySprites.wraith.left = loadImage(
-  "assets/yeti/wraith_left.png"
-);
+  // SPIRIT
+  tdEnemySprites.spirit.left = loadImage(
+    "assets/yeti/spirit_left.png"
+  );
 
-tdEnemySprites.wraith.right = loadImage(
-  "assets/yeti/wraith_right.png"
-);
+  tdEnemySprites.spirit.right = loadImage(
+    "assets/yeti/spirit_right.png"
+  );
 
-// ATTACKS
-tdSwordSprite = loadImage(
-  "assets/yeti/sword.png"
-);
 
-tdIceSpikeSprite = loadImage(
-  "assets/yeti/ice_spike.png"
-);
+  // WRAITH
+  tdEnemySprites.wraith.left = loadImage(
+    "assets/yeti/wraith_left.png"
+  );
 
-tdLightningSprite = loadImage(
-  "assets/yeti/lightning.png"
-);
+  tdEnemySprites.wraith.right = loadImage(
+    "assets/yeti/wraith_right.png"
+  );
 
-tdTornadoSprite = loadImage(
-  "assets/yeti/tornado.gif"
-);
+  // ATTACKS
+  tdSwordSprite = loadImage(
+    "assets/yeti/sword.png"
+  );
 
-// connect images to cosmetics
-// connect images to cosmetics
-cosmetics[0].sprite = redBeanieImage;
-cosmetics[1].sprite = blueScarfImage;
-cosmetics[2].sprite = sunglassesImage;
-cosmetics[3].sprite = vikingHelmetImage;
-cosmetics[4].sprite = wizardHatImage;
-cosmetics[5].sprite = superheroCapeImage;
-cosmetics[6].sprite = goldenCrownImage;
-cosmetics[7].sprite = iceCrownImage;
-cosmetics[8].sprite = dragonWingsImage;
+  tdIceSpikeSprite = loadImage(
+    "assets/yeti/ice_spike.png"
+  );
 
-snowballImage = loadImage(
-  "assets/building/snowball.png"
-);
+  tdLightningSprite = loadImage(
+    "assets/yeti/lightning.png"
+  );
 
-iceCubeImage = loadImage(
-  "assets/building/ice_cube.png"
-);
+  tdTornadoSprite = loadImage(
+    "assets/yeti/tornado.gif"
+  );
 
-iceBrickImage = loadImage(
-  "assets/building/ice_brick.png"
-);
+  // connect images to cosmetics
+  // connect images to cosmetics
+  cosmetics[0].sprite = redBeanieImage;
+  cosmetics[1].sprite = blueScarfImage;
+  cosmetics[2].sprite = sunglassesImage;
+  cosmetics[3].sprite = vikingHelmetImage;
+  cosmetics[4].sprite = wizardHatImage;
+  cosmetics[5].sprite = superheroCapeImage;
+  cosmetics[6].sprite = goldenCrownImage;
+  cosmetics[7].sprite = iceCrownImage;
+  cosmetics[8].sprite = dragonWingsImage;
 
-snowBlockImage = loadImage(
-  "assets/building/snow_block.png"
-);
-buildingBackground = loadImage(
-  "assets/background/building_background.jpg"
-);
+  snowballImage = loadImage(
+    "assets/building/snowball.png"
+  );
 
-towerDefenseMapImage = loadImage(
-  "assets/towerDefense/tower_defense_map.png"
-);
+  iceCubeImage = loadImage(
+    "assets/building/ice_cube.png"
+  );
 
-towerDefenseTreesImage = loadImage(
-  "assets/towerDefense/tower_defense_trees.png"
-);
+  iceBrickImage = loadImage(
+    "assets/building/ice_brick.png"
+  );
+
+  snowBlockImage = loadImage(
+    "assets/building/snow_block.png"
+  );
+  buildingBackground = loadImage(
+    "assets/background/building_background.jpg"
+  );
+
+  towerDefenseMapImage = loadImage(
+    "assets/towerDefense/tower_defense_map.png"
+  );
+
+  towerDefenseTreesImage = loadImage(
+    "assets/towerDefense/tower_defense_trees.png"
+  );
 
 }
 
@@ -929,16 +929,16 @@ function setup() {
   effectsSlider = createSlider(0, 1, effectsVolume, 0.01);
 
   [musicSlider, effectsSlider].forEach((slider) => {
-   slider.style("width", "300px");
-   slider.style("accent-color", "#4A90C2");
-   slider.input(updateAudioVolumes);
-});
+    slider.style("width", "300px");
+    slider.style("accent-color", "#4A90C2");
+    slider.input(updateAudioVolumes);
+  });
 
   updateAudioVolumes();
   updateSettingsSlidersVisibility();
 
   //intiialize the background picture for the front page
-    loadImage("assets/yeti/mainpage.png", img => {
+  loadImage("assets/yeti/mainpage.png", img => {
     mainScreenBackground = img;
   });
 }
@@ -951,11 +951,11 @@ function draw() {
 
   updateHandTracking();
 
-updatePlayerInput();
+  updatePlayerInput();
 
-updateGameHandControls();
+  updateGameHandControls();
 
-updateSettingsSlidersVisibility();
+  updateSettingsSlidersVisibility();
 
   if (screen === "title") {
     titleScreen();
@@ -1079,16 +1079,16 @@ function updateBuildingHandControls() {
   // ========================================
 
   if (
-  currentlyPinching &&
-  !buildingHandPinching
-) {
+    currentlyPinching &&
+    !buildingHandPinching
+  ) {
 
-  buildingHandPinching = true;
+    buildingHandPinching = true;
 
-  buildingPinchReleaseStart = 0;
+    buildingPinchReleaseStart = 0;
 
-  tryBuildingHandGrab();
-}
+    tryBuildingHandGrab();
+  }
 
 
   // ========================================
@@ -1114,57 +1114,57 @@ function updateBuildingHandControls() {
   // ========================================
 
   // ========================================
-// POSSIBLE PINCH RELEASE
-// ========================================
+  // POSSIBLE PINCH RELEASE
+  // ========================================
 
-if (
-  buildingHandPinching &&
-  pinchDistance > pinchReleaseThreshold
-) {
-
-  // First frame that looks released
-  if (buildingPinchReleaseStart === 0) {
-
-    buildingPinchReleaseStart =
-      millis();
-  }
-
-
-  // Only release if fingers have stayed
-  // separated long enough
   if (
-    millis() - buildingPinchReleaseStart >=
-    buildingPinchReleaseDelay
+    buildingHandPinching &&
+    pinchDistance > pinchReleaseThreshold
   ) {
 
-    buildingHandPinching = false;
+    // First frame that looks released
+    if (buildingPinchReleaseStart === 0) {
 
-    buildingPinchReleaseStart = 0;
-
-
-    if (
-      buildingHandGrabbed &&
-      buildingDragging !== null
-    ) {
-
-      releaseBuildingHandDrag();
+      buildingPinchReleaseStart =
+        millis();
     }
 
 
-    buildingHandGrabbed = false;
+    // Only release if fingers have stayed
+    // separated long enough
+    if (
+      millis() - buildingPinchReleaseStart >=
+      buildingPinchReleaseDelay
+    ) {
+
+      buildingHandPinching = false;
+
+      buildingPinchReleaseStart = 0;
+
+
+      if (
+        buildingHandGrabbed &&
+        buildingDragging !== null
+      ) {
+
+        releaseBuildingHandDrag();
+      }
+
+
+      buildingHandGrabbed = false;
+    }
   }
-}
 
 
-// ========================================
-// STILL PINCHED
-// Cancel possible release
-// ========================================
+  // ========================================
+  // STILL PINCHED
+  // Cancel possible release
+  // ========================================
 
-else {
+  else {
 
-  buildingPinchReleaseStart = 0;
-}
+    buildingPinchReleaseStart = 0;
+  }
 }
 
 function releaseBuildingHandDrag() {
@@ -1561,86 +1561,86 @@ function updatePlayerInput() {
 
   else if (playerInputMode === "hand") {
 
-  if (handLandmarks.length === 0) {
-    return;
-  }
+    if (handLandmarks.length === 0) {
+      return;
+    }
 
 
-  let controlPoint;
+    let controlPoint;
 
 
-  // ========================================
-  // TOWER DEFENSE
-  // Thumb controls targeting
-  // ========================================
+    // ========================================
+    // TOWER DEFENSE
+    // Thumb controls targeting
+    // ========================================
 
-  if (screen === "towerDefense") {
+    if (screen === "towerDefense") {
 
-    controlPoint = handLandmarks[4];
-  }
-
-
-  // ========================================
-  // SHAPE SORT
-  // Palm controls dragging
-  // ========================================
-
-  else if (screen === "shapeSort") {
-
-    controlPoint =
-      getHandPalmCenter();
-  }
+      controlPoint = handLandmarks[4];
+    }
 
 
-  // ========================================
-  // BUILDING
-  // Pinch midpoint will control dragging
-  // ========================================
+    // ========================================
+    // SHAPE SORT
+    // Palm controls dragging
+    // ========================================
 
-  else if (screen === "building") {
+    else if (screen === "shapeSort") {
 
-    controlPoint =
-      getHandPinchCenter();
-  }
-
-
-  // ========================================
-  // OTHER SCREENS
-  // Index finger is a reasonable default
-  // ========================================
-
-  else {
-
-    controlPoint =
-      handLandmarks[8];
-  }
+      controlPoint =
+        getHandPalmCenter();
+    }
 
 
-  if (!controlPoint) {
-    return;
-  }
+    // ========================================
+    // BUILDING
+    // Pinch midpoint will control dragging
+    // ========================================
+
+    else if (screen === "building") {
+
+      controlPoint =
+        getHandPinchCenter();
+    }
 
 
-  playerPointerX =
-    (1 - controlPoint.x) * width;
+    // ========================================
+    // OTHER SCREENS
+    // Index finger is a reasonable default
+    // ========================================
 
-  playerPointerY =
-    controlPoint.y * height;
+    else {
+
+      controlPoint =
+        handLandmarks[8];
+    }
 
 
-  playerPointerX =
-    constrain(
-      playerPointerX,
-      0,
-      width
-    );
+    if (!controlPoint) {
+      return;
+    }
 
-  playerPointerY =
-    constrain(
-      playerPointerY,
-      0,
-      height
-    );
+
+    playerPointerX =
+      (1 - controlPoint.x) * width;
+
+    playerPointerY =
+      controlPoint.y * height;
+
+
+    playerPointerX =
+      constrain(
+        playerPointerX,
+        0,
+        width
+      );
+
+    playerPointerY =
+      constrain(
+        playerPointerY,
+        0,
+        height
+      );
   }
 }
 
@@ -2203,7 +2203,7 @@ function shopScreen() {
 
   textSize(25);
 
-  
+
 
   // text(
   //   "GEMS: " + gems,
@@ -2247,29 +2247,29 @@ function shopScreen() {
   // // WATCH AD
   // // -------------------------
 
-   drawButton(
-  "WATCH AD\n+5 GEMS",
-  30,
-  620,
-  210,
-  55
-);
+  drawButton(
+    "WATCH AD\n+5 GEMS",
+    30,
+    620,
+    210,
+    55
+  );
 
 
   // // -------------------------
   // // CUSTOMIZE YETI
   // // -------------------------
 
- /*  drawButton(
-     "CUSTOMIZE YETI",
-     750,
-     600,
-     210,
-     60
-   );*/
+  /*  drawButton(
+      "CUSTOMIZE YETI",
+      750,
+      600,
+      210,
+      60
+    );*/
   drawGemCounter();
 
-   drawBackButton();
+  drawBackButton();
 }
 
 function drawGemCounter() {
@@ -2751,28 +2751,28 @@ function drawYeti(x, y, spriteScale = 8) {
   );
 
   // ========================================
-// DRAW EQUIPPED COSMETICS
-// ========================================
+  // DRAW EQUIPPED COSMETICS
+  // ========================================
 
-drawEquippedCosmetic(
-  equippedCosmetics.body,
-  x, y, spriteScale
-);
+  drawEquippedCosmetic(
+    equippedCosmetics.body,
+    x, y, spriteScale
+  );
 
-drawEquippedCosmetic(
-  equippedCosmetics.neck,
-  x, y, spriteScale
-);
+  drawEquippedCosmetic(
+    equippedCosmetics.neck,
+    x, y, spriteScale
+  );
 
-drawEquippedCosmetic(
-  equippedCosmetics.face,
-  x, y, spriteScale
-);
+  drawEquippedCosmetic(
+    equippedCosmetics.face,
+    x, y, spriteScale
+  );
 
-drawEquippedCosmetic(
-  equippedCosmetics.hat,
-  x, y, spriteScale
-);
+  drawEquippedCosmetic(
+    equippedCosmetics.hat,
+    x, y, spriteScale
+  );
 
 }
 
@@ -2824,136 +2824,136 @@ function settingsScreen() {
   );
 
   // ========================================
-// WEBCAM / HAND TRACKING
-// ========================================
-
-text(
-  "Webcam",
-  220,
-  360
-);
-
-
-// Camera on/off button
-if (!webcamEnabled) {
-
-  drawButton(
-    "ENABLE CAMERA",
-    550,
-    340,
-    240,
-    55
-  );
-
-}
-
-else {
-
-  drawButton(
-    "TURN OFF CAMERA",
-    550,
-    360,
-    240,
-    55
-  );
-}
-
-
-// ========================================
-// CAMERA STATUS
-// ========================================
-
-textAlign(CENTER, CENTER);
-textSize(16);
-
-
-if (!webcamEnabled) {
-
-  fill("#555555");
+  // WEBCAM / HAND TRACKING
+  // ========================================
 
   text(
-    "Camera is off",
-    width / 2,
-    430
+    "Webcam",
+    220,
+    360
   );
 
-}
 
-else if (!webcamReady) {
+  // Camera on/off button
+  if (!webcamEnabled) {
 
-  fill("#555555");
+    drawButton(
+      "ENABLE CAMERA",
+      550,
+      340,
+      240,
+      55
+    );
 
-  text(
-    "Waiting for camera...",
-    width / 2,
-    430
-  );
+  }
 
-}
+  else {
 
-else {
-
-  fill("#2A9D55");
-
-  text(
-    "Camera connected",
-    width / 2,
-    430
-  );
-}
-
-
-// ========================================
-// CAMERA PREVIEW
-// ========================================
-
-if (
-  webcamEnabled &&
-  webcamReady
-) {
-
-  // Draw mirrored webcam
-  push();
-
-  imageMode(CENTER);
-
-  translate(
-    width / 2,
-    560
-  );
-
-  scale(-1, 1);
-
-  image(
-    webcam,
-    0,
-    0,
-    240,
-    135
-  );
-
-  pop();
+    drawButton(
+      "TURN OFF CAMERA",
+      550,
+      360,
+      240,
+      55
+    );
+  }
 
 
-  // Border around preview
-  push();
+  // ========================================
+  // CAMERA STATUS
+  // ========================================
 
-  noFill();
+  textAlign(CENTER, CENTER);
+  textSize(16);
 
-  stroke("#17324D");
-  strokeWeight(4);
 
-  rectMode(CENTER);
+  if (!webcamEnabled) {
 
-  rect(
-    width / 2,
-    560,
-    240,
-    135
-  );
+    fill("#555555");
 
-  pop();
-}
+    text(
+      "Camera is off",
+      width / 2,
+      430
+    );
+
+  }
+
+  else if (!webcamReady) {
+
+    fill("#555555");
+
+    text(
+      "Waiting for camera...",
+      width / 2,
+      430
+    );
+
+  }
+
+  else {
+
+    fill("#2A9D55");
+
+    text(
+      "Camera connected",
+      width / 2,
+      430
+    );
+  }
+
+
+  // ========================================
+  // CAMERA PREVIEW
+  // ========================================
+
+  if (
+    webcamEnabled &&
+    webcamReady
+  ) {
+
+    // Draw mirrored webcam
+    push();
+
+    imageMode(CENTER);
+
+    translate(
+      width / 2,
+      560
+    );
+
+    scale(-1, 1);
+
+    image(
+      webcam,
+      0,
+      0,
+      240,
+      135
+    );
+
+    pop();
+
+
+    // Border around preview
+    push();
+
+    noFill();
+
+    stroke("#17324D");
+    strokeWeight(4);
+
+    rectMode(CENTER);
+
+    rect(
+      width / 2,
+      560,
+      240,
+      135
+    );
+
+    pop();
+  }
 
   drawHandLandmarksOnPreview();
 
@@ -3217,22 +3217,22 @@ function updateHandTracking() {
 
 
   if (
-  results.landmarks &&
-  results.landmarks.length > 0
-) {
+    results.landmarks &&
+    results.landmarks.length > 0
+  ) {
 
-  handLandmarks =
-    results.landmarks[0];
+    handLandmarks =
+      results.landmarks[0];
 
-  playerInputMode = "hand";
-}
+    playerInputMode = "hand";
+  }
 
-else {
+  else {
 
-  handLandmarks = [];
+    handLandmarks = [];
 
-  playerInputMode = "mouse";
-}
+    playerInputMode = "mouse";
+  }
 
 }
 
@@ -3420,12 +3420,12 @@ function updatePinchDetection() {
   }
 
   else if (
-  indexDistance >
-  pinchReleaseThreshold
-) {
+    indexDistance >
+    pinchReleaseThreshold
+  ) {
 
-  indexPinching = false;
-}
+    indexPinching = false;
+  }
 
 
   // ========================================
@@ -3446,12 +3446,12 @@ function updatePinchDetection() {
   }
 
   else if (
-  middleDistance >
-  pinchReleaseThreshold
-) {
+    middleDistance >
+    pinchReleaseThreshold
+  ) {
 
-  middlePinching = false;
-}
+    middlePinching = false;
+  }
 
 
   // ========================================
@@ -3472,12 +3472,12 @@ function updatePinchDetection() {
   }
 
   else if (
-  ringDistance >
-  pinchReleaseThreshold
-) {
+    ringDistance >
+    pinchReleaseThreshold
+  ) {
 
-  ringPinching = false;
-}
+    ringPinching = false;
+  }
 
 
   // ========================================
@@ -3498,12 +3498,12 @@ function updatePinchDetection() {
   }
 
   else if (
-  pinkyDistance >
-  pinchReleaseThreshold
-) {
+    pinkyDistance >
+    pinchReleaseThreshold
+  ) {
 
-  pinkyPinching = false;
-}
+    pinkyPinching = false;
+  }
 }
 
 function canUseHandAttack() {
@@ -3639,27 +3639,27 @@ function updateIceAgeGesture() {
 
       // Only activate if charged
       if (
-  handIsOpen &&
-  iceAgeGestureActive &&
-  !iceAgeGestureUsed
-) {
+        handIsOpen &&
+        iceAgeGestureActive &&
+        !iceAgeGestureUsed
+      ) {
 
-  if (
-    millis() - iceAgeGestureStart
-    >= iceAgeHoldTime
-  ) {
+        if (
+          millis() - iceAgeGestureStart
+          >= iceAgeHoldTime
+        ) {
 
-    if (
-      tdIceAgeCharge >=
-      tdIceAgeKillsNeeded
-    ) {
+          if (
+            tdIceAgeCharge >=
+            tdIceAgeKillsNeeded
+          ) {
 
-      useIceAge();
+            useIceAge();
 
-      iceAgeGestureUsed = true;
-    }
-  }
-}
+            iceAgeGestureUsed = true;
+          }
+        }
+      }
 
 
       // Prevent repeatedly firing
@@ -3675,10 +3675,10 @@ function updateIceAgeGesture() {
 
   else {
 
-  iceAgeGestureActive = false;
+    iceAgeGestureActive = false;
 
-  iceAgeGestureUsed = false;
-}
+    iceAgeGestureUsed = false;
+  }
 }
 
 // ============================================================
@@ -3861,46 +3861,46 @@ function shapeSortMousePressed() {
 
   if (shapeSortCompleted) {
 
-  // ========================================
-  // PLAY AGAIN
-  // ========================================
+    // ========================================
+    // PLAY AGAIN
+    // ========================================
 
-  if (
-    insideButton(
-      350,
-      430,
-      300,
-      55
-    )
-  ) {
+    if (
+      insideButton(
+        350,
+        430,
+        300,
+        55
+      )
+    ) {
 
-    resetShapeSortGame();
+      resetShapeSortGame();
+
+      return;
+    }
+
+
+    // ========================================
+    // BACK TO GAMES
+    // ========================================
+
+    if (
+      insideButton(
+        350,
+        500,
+        300,
+        55
+      )
+    ) {
+
+      screen = "games";
+
+      return;
+    }
+
 
     return;
   }
-
-
-  // ========================================
-  // BACK TO GAMES
-  // ========================================
-
-  if (
-    insideButton(
-      350,
-      500,
-      300,
-      55
-    )
-  ) {
-
-    screen = "games";
-
-    return;
-  }
-
-
-  return;
-}
 
   if (insideButton(30, 30, 130, 55)) {
     screen = "games";
@@ -4020,35 +4020,35 @@ function arrangeShapeSortShape(shape, box) {
 
   let positions = shape.colorType === "blue"
     ? [
-      { x: 51,  y: 75 },  // (440, 560)
+      { x: 51, y: 75 },  // (440, 560)
       { x: 123, y: 73 },  // (512, 558)
       { x: 196, y: 75 },  // (585, 560)
-      { x: 91,  y: 50 },  // (480, 535)
+      { x: 91, y: 50 },  // (480, 535)
       { x: 159, y: 50 }   // (548, 535)
     ]
     : shape.colorType === "red"
-    ? [
-      { x: 78,  y: 70 },  // (191, 555)
-      { x: 117, y: 70 },  // (230, 555)
-      { x: 156, y: 70 },  // (269, 555)
-      { x: 97,  y: 40 },  // (210, 525)
-      { x: 137, y: 40 }   // (250, 525)
-    ]
-    : shape.colorType === "green"
-    ? [
-      { x: 80,  y: 60 },  // (750, 560)
-      { x: 125, y: 60 },  // (795, 560)
-      { x: 170, y: 60 },  // (840, 560)S
-      { x: 102, y: 45 },  // (772, 545)
-      { x: 148, y: 45 }   // (818, 545)
-    ]
-    : [
-      { x: 55,  y: 45 },  // 1
-      { x: 115, y: 45 },  // 2
-      { x: 175, y: 45 },  // 3
-      { x: 85,  y: 95 },   // 4
-      { x: 145, y: 95 }    // 5
-    ];
+      ? [
+        { x: 78, y: 70 },  // (191, 555)
+        { x: 117, y: 70 },  // (230, 555)
+        { x: 156, y: 70 },  // (269, 555)
+        { x: 97, y: 40 },  // (210, 525)
+        { x: 137, y: 40 }   // (250, 525)
+      ]
+      : shape.colorType === "green"
+        ? [
+          { x: 80, y: 60 },  // (750, 560)
+          { x: 125, y: 60 },  // (795, 560)
+          { x: 170, y: 60 },  // (840, 560)S
+          { x: 102, y: 45 },  // (772, 545)
+          { x: 148, y: 45 }   // (818, 545)
+        ]
+        : [
+          { x: 55, y: 45 },  // 1
+          { x: 115, y: 45 },  // 2
+          { x: 175, y: 45 },  // 3
+          { x: 85, y: 95 },   // 4
+          { x: 145, y: 95 }    // 5
+        ];
 
   console.log(
     "SORTING:",
@@ -4353,7 +4353,7 @@ function resetBuildingGame() {
 
 function buildingScreen() {
 
-if (buildingBackground) {
+  if (buildingBackground) {
 
     push();
 
@@ -4397,62 +4397,62 @@ if (buildingBackground) {
   );
 
   drawYeti(
-  940,  // move to right side
-  80,  // near the top
-  3.5   // keep him bigger
-);
+    940,  // move to right side
+    80,  // near the top
+    3.5   // keep him bigger
+  );
 
   // -----------------------------
   // INSTRUCTION
   // -----------------------------
 
   if (
-  !buildingCompleted &&
-  buildingInstruction !== null &&
-  instructionTarget !== null
-) { 
+    !buildingCompleted &&
+    buildingInstruction !== null &&
+    instructionTarget !== null
+  ) {
 
     fill("#17324D");
     rect(
-  120,  // extends farther left
-  105,
-  760,  // wider to keep the same right edge
-  60
-);
-  fill("white");
-  textAlign(CENTER, CENTER);
-  textSize(21);
+      120,  // extends farther left
+      105,
+      760,  // wider to keep the same right edge
+      60
+    );
+    fill("white");
+    textAlign(CENTER, CENTER);
+    textSize(21);
 
     let directionText = "";
 
-if (buildingInstruction.direction === "above") {
-  directionText = "ON TOP OF";
-}
+    if (buildingInstruction.direction === "above") {
+      directionText = "ON TOP OF";
+    }
 
-else if (buildingInstruction.direction === "below") {
-  directionText = "BELOW";
-}
+    else if (buildingInstruction.direction === "below") {
+      directionText = "BELOW";
+    }
 
-else if (buildingInstruction.direction === "left") {
-  directionText = "TO THE LEFT OF";
-}
+    else if (buildingInstruction.direction === "left") {
+      directionText = "TO THE LEFT OF";
+    }
 
-else if (buildingInstruction.direction === "right") {
-  directionText = "TO THE RIGHT OF";
-}
+    else if (buildingInstruction.direction === "right") {
+      directionText = "TO THE RIGHT OF";
+    }
 
 
-text(
-  "PLACE THE " +
-  buildingInstruction.moving.name +
-  " " +
-  directionText +
-  " THE " +
-  instructionTarget.name,
+    text(
+      "PLACE THE " +
+      buildingInstruction.moving.name +
+      " " +
+      directionText +
+      " THE " +
+      instructionTarget.name,
 
-  565,
-  135
-);
+      565,
+      135
+    );
   }
 
 
@@ -4462,13 +4462,13 @@ text(
 
   fill("white");
   textAlign(LEFT, CENTER);
-textSize(18);
+  textSize(18);
 
-text(
-  buildingScore + " / " + buildingGoal,
-  165,
-  135
-);
+  text(
+    buildingScore + " / " + buildingGoal,
+    165,
+    135
+  );
 
 
   // =============================
@@ -4515,27 +4515,27 @@ text(
   // DRAW PLACED ITEMS
   // =============================
 
-let targetToHighlight = getBuildingTarget();
+  let targetToHighlight = getBuildingTarget();
 
-for (let item of buildingItems) {
+  for (let item of buildingItems) {
 
-  if (item.placed) {
+    if (item.placed) {
 
-    // Draw the block normally
-    drawBuildingItem(item);
+      // Draw the block normally
+      drawBuildingItem(item);
 
 
-    // Only highlight the SIDE where the
-    // next block needs to be placed
-    if (item === targetToHighlight) {
+      // Only highlight the SIDE where the
+      // next block needs to be placed
+      if (item === targetToHighlight) {
 
-      drawBuildingDirectionHighlight(
-        item,
-        buildingInstruction.direction
-      );
+        drawBuildingDirectionHighlight(
+          item,
+          buildingInstruction.direction
+        );
+      }
     }
   }
-}
 
 
 
@@ -4579,12 +4579,12 @@ for (let item of buildingItems) {
     600
   );
 
- drawBuildingSupplyItem(
-  "ICE BRICK",
-  "iceBrick",
-  600,
-  600
-);
+  drawBuildingSupplyItem(
+    "ICE BRICK",
+    "iceBrick",
+    600,
+    600
+  );
 
   drawBuildingSupplyItem(
     "SNOW BLOCK",
@@ -4602,53 +4602,53 @@ for (let item of buildingItems) {
   }
 
 
-// =============================
-// YETI WRONG-MOVE COMMENT
-// =============================
+  // =============================
+  // YETI WRONG-MOVE COMMENT
+  // =============================
 
-if (
-  buildingMessage !== "" &&
-  millis() - buildingMessageStart < 1000
-) {
+  if (
+    buildingMessage !== "" &&
+    millis() - buildingMessageStart < 1000
+  ) {
 
-  push();
+    push();
 
-  // Speech bubble
-  fill("white");
-  stroke("#D62828");
-  strokeWeight(3);
+    // Speech bubble
+    fill("white");
+    stroke("#D62828");
+    strokeWeight(3);
 
-  rect(
-    720,
-    65,
-    150,
-    45,
-    8
-  );
+    rect(
+      720,
+      65,
+      150,
+      45,
+      8
+    );
 
-  // Pointer toward Yeti
-  triangle(
-    870, 75,
-    895, 88,
-    870, 100
-  );
+    // Pointer toward Yeti
+    triangle(
+      870, 75,
+      895, 88,
+      870, 100
+    );
 
 
-  // Comment
-  noStroke();
-  fill("#D62828");
+    // Comment
+    noStroke();
+    fill("#D62828");
 
-  textAlign(CENTER, CENTER);
-  textSize(16);
+    textAlign(CENTER, CENTER);
+    textSize(16);
 
-  text(
-    "TRY AGAIN!",
-    795,
-    88
-  );
+    text(
+      "TRY AGAIN!",
+      795,
+      88
+    );
 
-  pop();
-}
+    pop();
+  }
   drawBuildingCorrectPopup();
 
   drawBuildingHandPointer();
@@ -5135,7 +5135,7 @@ function drawBuildingCorrectPopup() {
   stroke("#4A90C2");
   strokeWeight(3);
 
-    rect(
+  rect(
     720,
     65,
     150,
@@ -5173,46 +5173,46 @@ function buildingMousePressed() {
   if (buildingCompleted) {
 
 
-  // ========================================
-  // PLAY AGAIN
-  // ========================================
+    // ========================================
+    // PLAY AGAIN
+    // ========================================
 
-  if (
-    insideButton(
-      350,
-      430,
-      300,
-      55
-    )
-  ) {
+    if (
+      insideButton(
+        350,
+        430,
+        300,
+        55
+      )
+    ) {
 
-    resetBuildingGame();
+      resetBuildingGame();
+
+      return;
+    }
+
+
+    // ========================================
+    // BACK TO GAMES
+    // ========================================
+
+    if (
+      insideButton(
+        350,
+        500,
+        300,
+        55
+      )
+    ) {
+
+      screen = "games";
+
+      return;
+    }
+
 
     return;
   }
-
-
-  // ========================================
-  // BACK TO GAMES
-  // ========================================
-
-  if (
-    insideButton(
-      350,
-      500,
-      300,
-      55
-    )
-  ) {
-
-    screen = "games";
-
-    return;
-  }
-
-
-  return;
-}
 
 
   // Back button
@@ -5251,11 +5251,11 @@ function buildingMousePressed() {
     },
 
     {
-   name: "ICE BRICK",
-    type: "iceBrick",
-    x: 600,
-   y: 600
-  },
+      name: "ICE BRICK",
+      type: "iceBrick",
+      x: 600,
+      y: 600
+    },
 
     {
       name: "SNOW BLOCK",
@@ -5632,74 +5632,74 @@ class TDTowerEnemy {
     // Reached end of path
     if (target === undefined) {
 
-  this.reachedYeti = true;
+      this.reachedYeti = true;
 
 
-  // Try to get an attack position
-  if (this.attackSlot === null) {
+      // Try to get an attack position
+      if (this.attackSlot === null) {
 
-    this.attackSlot =
-      getOpenTowerDefenseAttackSlot(this);
-  }
-
-
-  // No positions available
-  if (this.attackSlot === null) {
-
-    this.waitingForSlot = true;
-
-    return;
-  }
+        this.attackSlot =
+          getOpenTowerDefenseAttackSlot(this);
+      }
 
 
-  this.waitingForSlot = false;
+      // No positions available
+      if (this.attackSlot === null) {
+
+        this.waitingForSlot = true;
+
+        return;
+      }
 
 
-  // Move toward attack position
-  let dx =
-    this.attackSlot.x - this.x;
-
-  let dy =
-    this.attackSlot.y - this.y;
-
-  if (this.attackSlot.x < 500) {
-    this.facing = "right";
-  }
-
-  else if (this.attackSlot.x > 500) {
-    this.facing = "left";
-  }
- 
-  let distance =
-    dist(
-      this.x,
-      this.y,
-      this.attackSlot.x,
-      this.attackSlot.y
-    );
+      this.waitingForSlot = false;
 
 
-  // Reached attack position
-  if (distance < this.speed) {
+      // Move toward attack position
+      let dx =
+        this.attackSlot.x - this.x;
 
-    this.x = this.attackSlot.x;
-    this.y = this.attackSlot.y;
+      let dy =
+        this.attackSlot.y - this.y;
 
-    this.attackingYeti = true;
+      if (this.attackSlot.x < 500) {
+        this.facing = "right";
+      }
 
-    return;
-  }
+      else if (this.attackSlot.x > 500) {
+        this.facing = "left";
+      }
+
+      let distance =
+        dist(
+          this.x,
+          this.y,
+          this.attackSlot.x,
+          this.attackSlot.y
+        );
 
 
-  this.x +=
-    (dx / distance) * this.speed;
+      // Reached attack position
+      if (distance < this.speed) {
 
-  this.y +=
-    (dy / distance) * this.speed;
+        this.x = this.attackSlot.x;
+        this.y = this.attackSlot.y;
+
+        this.attackingYeti = true;
+
+        return;
+      }
 
 
-  return;
-}
+      this.x +=
+        (dx / distance) * this.speed;
+
+      this.y +=
+        (dy / distance) * this.speed;
+
+
+      return;
+    }
 
 
     let dx =
@@ -5744,35 +5744,35 @@ class TDTowerEnemy {
 
   attackYeti() {
 
-  if (!this.attackingYeti) {
-    return;
-  }
-
-
-  // Wait between attacks
-  if (
-    millis() - this.lastAttackTime
-    >= this.attackDelay
-  ) {
-
-    tdYetiHealth -= this.attackDamage;
-
-    this.lastAttackTime = millis();
-
-
-    // Don't allow negative health
-    if (tdYetiHealth < 0) {
-      tdYetiHealth = 0;
+    if (!this.attackingYeti) {
+      return;
     }
 
 
-    // Check if Yeti died
-    if (tdYetiHealth <= 0) {
+    // Wait between attacks
+    if (
+      millis() - this.lastAttackTime
+      >= this.attackDelay
+    ) {
 
-      tdGameOver = true;
+      tdYetiHealth -= this.attackDamage;
+
+      this.lastAttackTime = millis();
+
+
+      // Don't allow negative health
+      if (tdYetiHealth < 0) {
+        tdYetiHealth = 0;
+      }
+
+
+      // Check if Yeti died
+      if (tdYetiHealth <= 0) {
+
+        tdGameOver = true;
+      }
     }
   }
-}
 
 
   // ========================================
@@ -5804,7 +5804,7 @@ class TDTowerEnemy {
       );
 
     }
-    
+
     // -------------------------
     // HEALTH BAR
     // -------------------------
@@ -6310,7 +6310,7 @@ function startTowerDefenseRound() {
 
   // Number of enemies increases each round
   tdEnemiesToSpawn =
-  3 + tdRound;
+    3 + tdRound;
 
 
   tdSpawnDelay =
@@ -6671,52 +6671,52 @@ function updateTowerDefenseWave() {
     // ========================================
 
     else if (
-  tdEnemies.length === 0
-) {
+      tdEnemies.length === 0
+    ) {
 
-  tdWaveActive = false;
-
-
-  // ========================================
-  // FINAL ROUND COMPLETE
-  // ========================================
-
-  if (
-    tdRound >= tdMaxRounds &&
-    !tdEndlessMode
-  ) {
-
-    tdVictory = true;
+      tdWaveActive = false;
 
 
-    if (!tdVictoryRewardGiven) {
+      // ========================================
+      // FINAL ROUND COMPLETE
+      // ========================================
 
-      gems +=
-        tdVictoryGemReward;
+      if (
+        tdRound >= tdMaxRounds &&
+        !tdEndlessMode
+      ) {
 
-      tdVictoryRewardGiven =
-        true;
+        tdVictory = true;
+
+
+        if (!tdVictoryRewardGiven) {
+
+          gems +=
+            tdVictoryGemReward;
+
+          tdVictoryRewardGiven =
+            true;
+        }
+
+
+        return;
+      }
+
+
+      // ========================================
+      // NORMAL ROUND COMPLETE
+      // ========================================
+
+      tdNextRoundTime =
+        millis();
+
+
+      createPopup(
+        "Round " +
+        tdRound +
+        " complete!"
+      );
     }
-
-
-    return;
-  }
-
-
-  // ========================================
-  // NORMAL ROUND COMPLETE
-  // ========================================
-
-  tdNextRoundTime =
-    millis();
-
-
-  createPopup(
-    "Round " +
-    tdRound +
-    " complete!"
-  );
-  }
   }
 
 
@@ -6751,17 +6751,17 @@ function towerDefenseScreen() {
 
   if (tdGameOver) {
 
-  drawTowerDefenseGameOver();
+    drawTowerDefenseGameOver();
 
-  return;
+    return;
   }
 
 
   if (tdVictory) {
 
-  drawTowerDefenseVictory();
+    drawTowerDefenseVictory();
 
-  return;
+    return;
   }
 
   // ========================================
@@ -6772,16 +6772,16 @@ function towerDefenseScreen() {
 
   if (!tdPaused) {
 
-  updateTowerDefenseWave();
+    updateTowerDefenseWave();
 
-  updateTowerDefenseEnemies();
+    updateTowerDefenseEnemies();
 
   }
 
   else {
 
-  // Still draw enemies while paused
-  drawTowerDefenseEnemiesPaused();
+    // Still draw enemies while paused
+    drawTowerDefenseEnemiesPaused();
   }
 
 
@@ -6851,51 +6851,51 @@ function towerDefenseScreen() {
   push();
 
   fill("black");
-noStroke();
+  noStroke();
 
-textAlign(LEFT, BOTTOM);
-textSize(14);
+  textAlign(LEFT, BOTTOM);
+  textSize(14);
 
-text(
-  "1 INDEX  |  2 MIDDLE  |  3 RING  |  4 PINKY",
-  30,
-  675
-);
+  text(
+    "1 INDEX  |  2 MIDDLE  |  3 RING  |  4 PINKY",
+    30,
+    675
+  );
 
-pop();
+  pop();
 
 
   // ========================================
-// YETI HEALTH
-// ========================================
+  // YETI HEALTH
+  // ========================================
 
-drawTowerDefenseYetiHealth();
+  drawTowerDefenseYetiHealth();
 
-// ========================================
-// PAUSE / PLAY BUTTON
-// ========================================
+  // ========================================
+  // PAUSE / PLAY BUTTON
+  // ========================================
 
   if (tdPaused) {
 
-  drawButton(
-    "PLAY",
-    175,
-    30,
-    130,
-    55
-  );
+    drawButton(
+      "PLAY",
+      175,
+      30,
+      130,
+      55
+    );
 
   }
 
   if (!tdPaused) {
 
-  drawButton(
-    "PAUSE",
-    175,
-    30,
-    130,
-    55
-  );
+    drawButton(
+      "PAUSE",
+      175,
+      30,
+      130,
+      55
+    );
   }
 
   drawIceAgeEffect();
@@ -6967,35 +6967,35 @@ function drawPlayerPointer() {
 
   noStroke();
 
-if (
-  indexPinching ||
-  middlePinching ||
-  ringPinching ||
-  pinkyPinching
-) {
+  if (
+    indexPinching ||
+    middlePinching ||
+    ringPinching ||
+    pinkyPinching
+  ) {
 
-  fill("#FFFFFF");
+    fill("#FFFFFF");
 
-  rect(
-    playerPointerX,
-    playerPointerY,
-    12,
-    12
-  );
+    rect(
+      playerPointerX,
+      playerPointerY,
+      12,
+      12
+    );
 
-}
+  }
 
-else {
+  else {
 
-  fill("#3BA9FF");
+    fill("#3BA9FF");
 
-  rect(
-    playerPointerX,
-    playerPointerY,
-    6,
-    6
-  );
-}
+    rect(
+      playerPointerX,
+      playerPointerY,
+      6,
+      6
+    );
+  }
 
 
   pop();
@@ -7098,48 +7098,48 @@ function updateTowerDefenseEnemies() {
   tdTargetEnemy = null;
 
 
-// ========================================
-// FIND CLOSEST ENEMY TO CURSOR
-// ========================================
+  // ========================================
+  // FIND CLOSEST ENEMY TO CURSOR
+  // ========================================
 
-tdTargetEnemy = null;
+  tdTargetEnemy = null;
 
-let closestDistance = Infinity;
-
-
-for (let enemy of tdEnemies) {
-
-  let distanceFromPointer =
-    dist(
-      playerPointerX,
-      playerPointerY,
-      enemy.x,
-      enemy.y
-    );
+  let closestDistance = Infinity;
 
 
-  // Pointer must actually be over enemy
-  if (
-    distanceFromPointer <
-    enemy.size / 2 + 10
-  ) {
+  for (let enemy of tdEnemies) {
+
+    let distanceFromPointer =
+      dist(
+        playerPointerX,
+        playerPointerY,
+        enemy.x,
+        enemy.y
+      );
 
 
-    // Pick whichever enemy center
-    // is closest to the cursor
+    // Pointer must actually be over enemy
     if (
       distanceFromPointer <
-      closestDistance
+      enemy.size / 2 + 10
     ) {
 
-      closestDistance =
-        distanceFromPointer;
 
-      tdTargetEnemy =
-        enemy;
+      // Pick whichever enemy center
+      // is closest to the cursor
+      if (
+        distanceFromPointer <
+        closestDistance
+      ) {
+
+        closestDistance =
+          distanceFromPointer;
+
+        tdTargetEnemy =
+          enemy;
+      }
     }
   }
-}
 
 
   // ========================================
@@ -7170,102 +7170,102 @@ for (let enemy of tdEnemies) {
 
     if (enemy === tdTargetEnemy) {
 
-  push();
+      push();
 
 
-  // Outer targeting box
-  noFill();
+      // Outer targeting box
+      noFill();
 
-  stroke("white");
+      stroke("white");
 
-  strokeWeight(4);
+      strokeWeight(4);
 
-  rectMode(CENTER);
+      rectMode(CENTER);
 
-  rect(
-    enemy.x,
-    enemy.y,
-    enemy.size + 18,
-    enemy.size + 18
-  );
-
-
-  // Small corner markers
-  stroke("#17324D");
-
-  strokeWeight(3);
+      rect(
+        enemy.x,
+        enemy.y,
+        enemy.size + 18,
+        enemy.size + 18
+      );
 
 
-  let targetSize =
-    enemy.size + 26;
+      // Small corner markers
+      stroke("#17324D");
+
+      strokeWeight(3);
 
 
-  // Top left
-  line(
-    enemy.x - targetSize / 2,
-    enemy.y - targetSize / 2,
-    enemy.x - targetSize / 2 + 10,
-    enemy.y - targetSize / 2
-  );
-
-  line(
-    enemy.x - targetSize / 2,
-    enemy.y - targetSize / 2,
-    enemy.x - targetSize / 2,
-    enemy.y - targetSize / 2 + 10
-  );
+      let targetSize =
+        enemy.size + 26;
 
 
-  // Top right
-  line(
-    enemy.x + targetSize / 2,
-    enemy.y - targetSize / 2,
-    enemy.x + targetSize / 2 - 10,
-    enemy.y - targetSize / 2
-  );
+      // Top left
+      line(
+        enemy.x - targetSize / 2,
+        enemy.y - targetSize / 2,
+        enemy.x - targetSize / 2 + 10,
+        enemy.y - targetSize / 2
+      );
 
-  line(
-    enemy.x + targetSize / 2,
-    enemy.y - targetSize / 2,
-    enemy.x + targetSize / 2,
-    enemy.y - targetSize / 2 + 10
-  );
-
-
-  // Bottom left
-  line(
-    enemy.x - targetSize / 2,
-    enemy.y + targetSize / 2,
-    enemy.x - targetSize / 2 + 10,
-    enemy.y + targetSize / 2
-  );
-
-  line(
-    enemy.x - targetSize / 2,
-    enemy.y + targetSize / 2,
-    enemy.x - targetSize / 2,
-    enemy.y + targetSize / 2 - 10
-  );
+      line(
+        enemy.x - targetSize / 2,
+        enemy.y - targetSize / 2,
+        enemy.x - targetSize / 2,
+        enemy.y - targetSize / 2 + 10
+      );
 
 
-  // Bottom right
-  line(
-    enemy.x + targetSize / 2,
-    enemy.y + targetSize / 2,
-    enemy.x + targetSize / 2 - 10,
-    enemy.y + targetSize / 2
-  );
+      // Top right
+      line(
+        enemy.x + targetSize / 2,
+        enemy.y - targetSize / 2,
+        enemy.x + targetSize / 2 - 10,
+        enemy.y - targetSize / 2
+      );
 
-  line(
-    enemy.x + targetSize / 2,
-    enemy.y + targetSize / 2,
-    enemy.x + targetSize / 2,
-    enemy.y + targetSize / 2 - 10
-  );
+      line(
+        enemy.x + targetSize / 2,
+        enemy.y - targetSize / 2,
+        enemy.x + targetSize / 2,
+        enemy.y - targetSize / 2 + 10
+      );
 
 
-  pop();
-}
+      // Bottom left
+      line(
+        enemy.x - targetSize / 2,
+        enemy.y + targetSize / 2,
+        enemy.x - targetSize / 2 + 10,
+        enemy.y + targetSize / 2
+      );
+
+      line(
+        enemy.x - targetSize / 2,
+        enemy.y + targetSize / 2,
+        enemy.x - targetSize / 2,
+        enemy.y + targetSize / 2 - 10
+      );
+
+
+      // Bottom right
+      line(
+        enemy.x + targetSize / 2,
+        enemy.y + targetSize / 2,
+        enemy.x + targetSize / 2 - 10,
+        enemy.y + targetSize / 2
+      );
+
+      line(
+        enemy.x + targetSize / 2,
+        enemy.y + targetSize / 2,
+        enemy.x + targetSize / 2,
+        enemy.y + targetSize / 2 - 10
+      );
+
+
+      pop();
+    }
   }
 
 
@@ -7432,43 +7432,43 @@ function drawTowerDefenseVictory() {
 
   fill("#17324D");
 
-textAlign(CENTER, CENTER);
+  textAlign(CENTER, CENTER);
 
-textSize(18);
+  textSize(18);
 
-text(
-  "Highest Round: " +
-  tdHighestRound,
+  text(
+    "Highest Round: " +
+    tdHighestRound,
 
-  width / 2,
-  410
-);
+    width / 2,
+    410
+  );
 
- drawButton(
-  "CONTINUE PLAYING",
-  350,
-  430,
-  300,
-  55
-);
-
-
-drawButton(
-  "PLAY AGAIN",
-  350,
-  500,
-  300,
-  55
-);
+  drawButton(
+    "CONTINUE PLAYING",
+    350,
+    430,
+    300,
+    55
+  );
 
 
-drawButton(
-  "BACK TO GAMES",
-  350,
-  570,
-  300,
-  55
-);
+  drawButton(
+    "PLAY AGAIN",
+    350,
+    500,
+    300,
+    55
+  );
+
+
+  drawButton(
+    "BACK TO GAMES",
+    350,
+    570,
+    300,
+    55
+  );
 }
 
 function keyPressed() {
@@ -7835,8 +7835,8 @@ function towerDefenseAttack(
   else {
 
     createPopup(
-  "Try a different finger!"
-  );
+      "Try a different finger!"
+    );
   }
 }
 
@@ -7863,12 +7863,12 @@ function drawTowerDefenseAttackEffect() {
   let y = tdAttackEffect.y;
 
 
-    push();
+  push();
 
   imageMode(CENTER);
   noStroke();
 
-    // ICE SWORD SWING
+  // ICE SWORD SWING
   if (tdAttackEffect.attackType === "index") {
 
     let elapsed = millis() - tdAttackEffectStart;
@@ -8423,19 +8423,19 @@ function mousePressed() {
 
   startMusic();
 
- /* // TD path coordinate helper
-if (
-  screen === "towerDefense" &&
-  keyIsDown(SHIFT)
-) {
-
-  console.log(
-    `{ x: ${round(mouseX)}, y: ${round(mouseY)} },`
-  );
-
-  return;
-}
-*/
+  /* // TD path coordinate helper
+ if (
+   screen === "towerDefense" &&
+   keyIsDown(SHIFT)
+ ) {
+ 
+   console.log(
+     `{ x: ${round(mouseX)}, y: ${round(mouseY)} },`
+   );
+ 
+   return;
+ }
+ */
   // ==========================================================
   // SHAPE SORT
   // ==========================================================
@@ -8464,189 +8464,189 @@ if (
     if (tdGameOver) {
 
 
-  // ========================================
-  // REVIVE
-  // ========================================
+      // ========================================
+      // REVIVE
+      // ========================================
 
-  if (
-    insideButton(
-      350,
-      390,
-      300,
-      55
-    )
-  ) {
+      if (
+        insideButton(
+          350,
+          390,
+          300,
+          55
+        )
+      ) {
 
-    reviveTowerDefenseYeti();
+        reviveTowerDefenseYeti();
 
-    return;
-  }
-
-
-  // ========================================
-  // TRY AGAIN
-  // ========================================
-
-  if (
-    insideButton(
-      350,
-      460,
-      300,
-      55
-    )
-  ) {
-
-    resetTowerDefenseGame();
-
-    return;
-  }
+        return;
+      }
 
 
-  // ========================================
-  // BACK
-  // ========================================
+      // ========================================
+      // TRY AGAIN
+      // ========================================
 
-  if (
-    insideButton(
-      350,
-      530,
-      300,
-      55
-    )
-  ) {
+      if (
+        insideButton(
+          350,
+          460,
+          300,
+          55
+        )
+      ) {
 
-    screen = "games";
+        resetTowerDefenseGame();
 
-    return;
-  }
-
-
-  return;
-}
-
-    // ========================================
-// VICTORY
-// ========================================
-
-if (tdVictory) {
+        return;
+      }
 
 
-  // ========================================
-  // CONTINUE INTO ENDLESS MODE
-  // ========================================
+      // ========================================
+      // BACK
+      // ========================================
 
-  if (
-    insideButton(
-      350,
-      430,
-      300,
-      55
-    )
-  ) {
+      if (
+        insideButton(
+          350,
+          530,
+          300,
+          55
+        )
+      ) {
 
-    tdVictory = false;
+        screen = "games";
 
-    tdEndlessMode = true;
-
-    tdRound++;
-
-    startTowerDefenseRound();
-
-    createPopup(
-      "ENDLESS MODE!"
-    );
-
-    return;
-  }
+        return;
+      }
 
 
-  // ========================================
-  // PLAY AGAIN
-  // ========================================
-
-  if (
-    insideButton(
-      350,
-      500,
-      300,
-      55
-    )
-  ) {
-
-    resetTowerDefenseGame();
-
-    return;
-  }
-
-
-  // ========================================
-  // BACK TO GAMES
-  // ========================================
-
-  if (
-    insideButton(
-      350,
-      570,
-      300,
-      55
-    )
-  ) {
-
-    screen = "games";
-
-    return;
-  }
-
-
-
-  return;
-}
-
+      return;
+    }
 
     // ========================================
-// CURRENTLY PAUSED
-// ========================================
+    // VICTORY
+    // ========================================
 
-if (tdPaused) {
-
-  // PLAY button in pause menu
-  if (
-    insideButton(
-      430,
-      370,
-      140,
-      50
-    )
-  ) {
-
-    toggleTowerDefensePause();
-
-    return;
-  }
+    if (tdVictory) {
 
 
-  // Block everything else while paused
-  return;
-}
+      // ========================================
+      // CONTINUE INTO ENDLESS MODE
+      // ========================================
+
+      if (
+        insideButton(
+          350,
+          430,
+          300,
+          55
+        )
+      ) {
+
+        tdVictory = false;
+
+        tdEndlessMode = true;
+
+        tdRound++;
+
+        startTowerDefenseRound();
+
+        createPopup(
+          "ENDLESS MODE!"
+        );
+
+        return;
+      }
 
 
-// ========================================
-// PAUSE BUTTON
-// ========================================
+      // ========================================
+      // PLAY AGAIN
+      // ========================================
 
-if (
-  insideButton(
-    175,
-    30,
-    130,
-    55
-  )
-) {
+      if (
+        insideButton(
+          350,
+          500,
+          300,
+          55
+        )
+      ) {
 
-  toggleTowerDefensePause();
+        resetTowerDefenseGame();
 
-  return;
-}
+        return;
+      }
+
+
+      // ========================================
+      // BACK TO GAMES
+      // ========================================
+
+      if (
+        insideButton(
+          350,
+          570,
+          300,
+          55
+        )
+      ) {
+
+        screen = "games";
+
+        return;
+      }
+
+
+
+      return;
+    }
+
+
+    // ========================================
+    // CURRENTLY PAUSED
+    // ========================================
+
+    if (tdPaused) {
+
+      // PLAY button in pause menu
+      if (
+        insideButton(
+          430,
+          370,
+          140,
+          50
+        )
+      ) {
+
+        toggleTowerDefensePause();
+
+        return;
+      }
+
+
+      // Block everything else while paused
+      return;
+    }
+
+
+    // ========================================
+    // PAUSE BUTTON
+    // ========================================
+
+    if (
+      insideButton(
+        175,
+        30,
+        130,
+        55
+      )
+    ) {
+
+      toggleTowerDefensePause();
+
+      return;
+    }
 
 
     // ========================================
@@ -8771,10 +8771,10 @@ if (
       )
     ) {
 
-  resetBuildingGame();
+      resetBuildingGame();
 
-  screen = "building";
-}
+      screen = "building";
+    }
 
     // PROTECT THE YETI
     else if (
@@ -9083,33 +9083,33 @@ if (
   else if (screen === "settings") {
 
     // ========================================
-// WEBCAM BUTTON
-// ========================================
+    // WEBCAM BUTTON
+    // ========================================
 
-if (
-  insideButton(
-    550,
-    360,
-    240,
-    55
-  )
-) {
+    if (
+      insideButton(
+        550,
+        360,
+        240,
+        55
+      )
+    ) {
 
-  if (!webcamEnabled) {
+      if (!webcamEnabled) {
 
-    enableWebcam();
+        enableWebcam();
 
-  }
+      }
 
-  else {
+      else {
 
-    disableWebcam();
+        disableWebcam();
 
-  }
+      }
 
 
-  return;
-}
+      return;
+    }
 
 
     if (
@@ -9147,4 +9147,3 @@ if (
   }
 
 }
-  
